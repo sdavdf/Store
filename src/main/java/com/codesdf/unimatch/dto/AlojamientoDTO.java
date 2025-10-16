@@ -18,7 +18,6 @@ public class AlojamientoDTO {
     private String disponibilidad;
     private Double calificacion;
     private String direccion;
-    private String latitud;
     private String longitud;
     private Set<String> fotos;
     private Set<String> caracteristicas;

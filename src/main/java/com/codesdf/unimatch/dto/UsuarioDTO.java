@@ -13,8 +13,4 @@ public class UsuarioDTO {
     private String nombre;
     private String email;
     private String telefono;
-    private String carrera;
-    private Integer semestre;
-    private String fotoPerfil;
-    private Set<String> roles;
 }

@@ -1,0 +1,109 @@
+package com.codesdf.unimatch.controller;
+
+import com.codesdf.unimatch.dto.AlojamientoDTO;
+import com.codesdf.unimatch.dto.AlojamientoRequest;
+import com.codesdf.unimatch.service.AlojamientoService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/alojamientos")
+@RequiredArgsConstructor
+public class AlojamientoController {
+
+    private final AlojamientoService alojamientoService;
+
+    // GET - Obtener todos los alojamientos
+    @GetMapping
+    public ResponseEntity<List<AlojamientoDTO>> obtenerTodos() {
+        return ResponseEntity.ok(alojamientoService.obtenerTodos());
+    }
+
+    // GET - Obtener alojamiento por ID
+    @GetMapping("/{id}")
+    public ResponseEntity<AlojamientoDTO> obtenerPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(alojamientoService.obtenerPorId(id));
+    }
+
+    // POST - Crear nuevo alojamiento (solo ofertantes y admin)
+    @PostMapping
+    @PreAuthorize("hasAnyRole('OFERTANTE', 'ADMIN')")
+    public ResponseEntity<AlojamientoDTO> crearAlojamiento(@RequestBody AlojamientoRequest request) {
+        return ResponseEntity.ok(alojamientoService.crearAlojamiento(request));
+    }
+
+    // PUT - Actualizar alojamiento (solo ofertantes y admin)
+    @PutMapping("/{id}")
+    //@PreAuthorize("hasAnyRole('OFERTANTE', 'ADMIN')")
+    public ResponseEntity<AlojamientoDTO> actualizarAlojamiento(
+            @PathVariable Long id,
+            @RequestBody AlojamientoRequest request) {
+        return ResponseEntity.ok(alojamientoService.actualizarAlojamiento(id, request));
+    }
+
+    // DELETE - Eliminar alojamiento (solo ofertantes y admin)
+    @DeleteMapping("/{id}")
+    //@PreAuthorize("hasAnyRole('OFERTANTE', 'ADMIN')")
+    public ResponseEntity<Void> eliminarAlojamiento(@PathVariable Long id) {
+        alojamientoService.eliminarAlojamiento(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    // GET - Búsqueda por nombre
+    @GetMapping("/buscar")
+    public ResponseEntity<List<AlojamientoDTO>> buscarPorNombre(
+            @RequestParam(required = false) String nombre) {
+        return ResponseEntity.ok(alojamientoService.buscarPorNombre(nombre));
+    }
+
+    // GET - Búsqueda con múltiples filtros
+    @GetMapping("/filtros")
+    public ResponseEntity<List<AlojamientoDTO>> buscarConFiltros(
+            @RequestParam(required = false) String nombre,
+            @RequestParam(required = false) Double precioMin,
+            @RequestParam(required = false) Double precioMax,
+            @RequestParam(required = false) Double distanciaMax,
+            @RequestParam(required = false) Integer minHabitaciones,
+            @RequestParam(required = false) Double minCalificacion) {
+
+        return ResponseEntity.ok(alojamientoService.buscarConFiltros(
+                nombre, precioMin, precioMax, distanciaMax, minHabitaciones, minCalificacion));
+    }
+
+    // GET - Ordenar por precio ascendente
+    @GetMapping("/ordenar/precio-asc")
+    public ResponseEntity<List<AlojamientoDTO>> ordenarPorPrecioAsc() {
+        return ResponseEntity.ok(alojamientoService.ordenarPorPrecioAsc());
+    }
+
+    // GET - Ordenar por precio descendente
+    @GetMapping("/ordenar/precio-desc")
+    public ResponseEntity<List<AlojamientoDTO>> ordenarPorPrecioDesc() {
+        return ResponseEntity.ok(alojamientoService.ordenarPorPrecioDesc());
+    }
+
+    // GET - Ordenar por calificación
+    @GetMapping("/ordenar/calificacion")
+    public ResponseEntity<List<AlojamientoDTO>> ordenarPorCalificacion() {
+        return ResponseEntity.ok(alojamientoService.ordenarPorCalificacion());
+    }
+
+    // GET - Buscar por rango de precio
+    @GetMapping("/filtros/precio")
+    public ResponseEntity<List<AlojamientoDTO>> buscarPorRangoPrecio(
+            @RequestParam Double precioMin,
+            @RequestParam Double precioMax) {
+        return ResponseEntity.ok(alojamientoService.buscarPorRangoPrecio(precioMin, precioMax));
+    }
+
+    // GET - Buscar por distancia máxima
+    @GetMapping("/filtros/distancia")
+    public ResponseEntity<List<AlojamientoDTO>> buscarPorDistanciaMaxima(
+            @RequestParam Double distanciaMax) {
+        return ResponseEntity.ok(alojamientoService.buscarPorDistanciaMaxima(distanciaMax));
+    }
+}

@@ -1,5 +1,6 @@
 package com.codesdf.unimatch.security;
 
+import com.codesdf.unimatch.model.RolUsuario;
 import com.codesdf.unimatch.model.Usuario;
 import com.codesdf.unimatch.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -32,9 +33,11 @@ public class CustomUserDetailsService implements UserDetailsService {
         );
     }
 
-    private Collection<GrantedAuthority> mapRolesToAuthorities(Collection<String> roles) {
+    // 🔹 Ajustado para trabajar con enum RolUsuario
+    private Collection<? extends GrantedAuthority> mapRolesToAuthorities(Collection<RolUsuario> roles) {
         return roles.stream()
-                .map(SimpleGrantedAuthority::new)
+                .map(rol -> new SimpleGrantedAuthority("ROLE_" + rol.name()))
                 .collect(Collectors.toList());
     }
+
 }

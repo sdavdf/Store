@@ -25,8 +25,12 @@ public class Alojamiento {
     private String disponibilidad;
     private Double calificacion;
     private String direccion;
-    private String latitud;
     private String longitud;
+
+    // 🔹 Relación con el usuario ofertante
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id")
+    private Usuario ofertante;
 
     @ElementCollection
     @CollectionTable(name = "fotos_alojamiento", joinColumns = @JoinColumn(name = "alojamiento_id"))

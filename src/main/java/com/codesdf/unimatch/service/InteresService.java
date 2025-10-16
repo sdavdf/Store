@@ -27,8 +27,10 @@ public class InteresService {
         interes.setMusica(interesDTO.getMusica());
         interes.setDeportes(interesDTO.getDeportes());
         interes.setHobbies(interesDTO.getHobbies());
-        interes.setEstudioPreferencia(interesDTO.getEstudioPreferencia());
         interes.setFiestas(interesDTO.getFiestas());
+        interes.setNivelLimpieza(interesDTO.getNivelLimpieza());
+        interes.setPersonalidad(interesDTO.getPersonalidad());
+        interes.setHorarioEstudio(interesDTO.getHorarioEstudio());
 
         interes = interesRepository.save(interes);
         return convertirADTO(interes);
@@ -46,8 +48,10 @@ public class InteresService {
                 interes.getMusica(),
                 interes.getDeportes(),
                 interes.getHobbies(),
-                interes.getEstudioPreferencia(),
-                interes.getFiestas()
+                interes.getFiestas(),
+                interes.getNivelLimpieza(),
+                interes.getPersonalidad(),
+                interes.getHorarioEstudio()
         );
     }
 }

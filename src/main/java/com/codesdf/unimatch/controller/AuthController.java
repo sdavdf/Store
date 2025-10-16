@@ -1,12 +1,12 @@
-package com.codesdf.unimatch.contoller;
+package com.codesdf.unimatch.controller;
 
 import com.codesdf.unimatch.dto.LoginDTO;
 import com.codesdf.unimatch.dto.RegistroDTO;
 import com.codesdf.unimatch.dto.UsuarioDTO;
+import com.codesdf.unimatch.model.Usuario;
 import com.codesdf.unimatch.security.JwtTokenProvider;
 import com.codesdf.unimatch.service.UsuarioService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -44,16 +44,12 @@ public class AuthController {
         String token = jwtTokenProvider.generarToken(authentication);
 
         // Obtener usuario logueado
-        UsuarioDTO usuario = usuarioService.buscarPorEmail(loginDTO.getEmail())
+        UsuarioDTO usuario = usuarioService.obtenerPorEmail(loginDTO.getEmail())
                 .map(u -> new UsuarioDTO(
                         u.getId(),
                         u.getNombre(),
                         u.getEmail(),
-                        u.getTelefono(),
-                        u.getCarrera(),
-                        u.getSemestre(),
-                        u.getFotoPerfil(),
-                        u.getRoles()
+                        u.getTelefono()
                 ))
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
@@ -66,7 +62,8 @@ public class AuthController {
 
     @PostMapping("/registro")
     public ResponseEntity<UsuarioDTO> registro(@RequestBody RegistroDTO registroDTO) {
-        UsuarioDTO nuevoUsuario = usuarioService.registrarUsuario(registroDTO);
-        return new ResponseEntity<>(nuevoUsuario, HttpStatus.CREATED);
+        Usuario u = usuarioService.registrarUsuario(registroDTO);
+        UsuarioDTO dto = new UsuarioDTO(u.getId(), u.getNombre(), u.getEmail(), u.getTelefono());
+        return ResponseEntity.ok(dto);
     }
 }

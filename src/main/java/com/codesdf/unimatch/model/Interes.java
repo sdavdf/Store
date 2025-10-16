@@ -36,6 +36,9 @@ public class Interes {
     @Column(name = "hobby")
     private Set<String> hobbies = new HashSet<>();
 
-    private String estudioPreferencia;
-    private String fiestas;
+    private Boolean fiestas;
+    private String nivelLimpieza; // Alto, Medio, Bajo
+    private String personalidad;  // Introvertido, Extrovertido, etc.
+    private String horarioEstudio; // Mañana, Tarde, Noche
+
 }

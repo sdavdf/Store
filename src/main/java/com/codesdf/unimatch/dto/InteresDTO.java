@@ -13,6 +13,9 @@ public class InteresDTO {
     private Set<String> musica;
     private Set<String> deportes;
     private Set<String> hobbies;
-    private String estudioPreferencia;
-    private String fiestas;
+    private Boolean fiestas;
+    private String nivelLimpieza; // Alto, Medio, Bajo
+    private String personalidad;  // Introvertido, Extrovertido, etc.
+    private String horarioEstudio; // Mañana, Tarde, Noc
+
 }

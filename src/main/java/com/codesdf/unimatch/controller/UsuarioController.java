@@ -1,6 +1,6 @@
-package com.codesdf.unimatch;
+package com.codesdf.unimatch.controller;
 
-import com.codesdf.unimatch.dto.PerfilCompletoDTO;
+
 import com.codesdf.unimatch.dto.UsuarioDTO;
 import com.codesdf.unimatch.service.UsuarioService;
 import lombok.RequiredArgsConstructor;
@@ -18,16 +18,18 @@ public class UsuarioController {
 
     @GetMapping
     public ResponseEntity<List<UsuarioDTO>> obtenerTodos() {
-        return ResponseEntity.ok(usuarioService.obtenerTodosLosUsuarios());
+        List<UsuarioDTO> usuarios = usuarioService.obtenerTodosLosUsuarios();
+        return ResponseEntity.ok(usuarios);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<UsuarioDTO> obtenerPorId(@PathVariable Long id) {
-        return ResponseEntity.ok(usuarioService.obtenerUsuarioPorId(id));
+        UsuarioDTO usuario = usuarioService.obtenerPorId(id);
+        return ResponseEntity.ok(usuario);
     }
 
-    @GetMapping("/{id}/perfil")
-    public ResponseEntity<PerfilCompletoDTO> obtenerPerfilCompleto(@PathVariable Long id) {
-        return ResponseEntity.ok(usuarioService.obtenerPerfilCompleto(id));
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<String> handleNotFoundException(RuntimeException ex) {
+        return ResponseEntity.notFound().build();
     }
 }

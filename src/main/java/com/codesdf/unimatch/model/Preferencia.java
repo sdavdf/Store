@@ -25,4 +25,7 @@ public class Preferencia {
     private Boolean fumador;
     private Boolean mascotasPermitidas;
     private String horasDormirPreferidas;
+    private Double distanciaMaxima;
+    private String tipoAlojamientoPreferido; // casa, residencia, habitación, etc.
+
 }

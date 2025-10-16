@@ -16,19 +16,21 @@ public class Usuario {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
     private String nombre;
     private String email;
-    private String telefono;
     private String password;
+    private String telefono;
+    private String edad;
+    private String genero;
     private String carrera;
     private Integer semestre;
     private String fotoPerfil;
 
     @ElementCollection(fetch = FetchType.EAGER)
+    @Enumerated(EnumType.STRING)
     @CollectionTable(name = "roles_usuarios", joinColumns = @JoinColumn(name = "usuario_id"))
     @Column(name = "rol")
-    private Set<String> roles = new HashSet<>();
+    private Set<RolUsuario> roles = new HashSet<>();
 
     @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Preferencia preferencia;

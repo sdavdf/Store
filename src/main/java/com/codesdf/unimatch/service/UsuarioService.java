@@ -3,6 +3,7 @@ package com.codesdf.unimatch.service;
 import com.codesdf.unimatch.dto.PerfilCompletoDTO;
 import com.codesdf.unimatch.dto.RegistroDTO;
 import com.codesdf.unimatch.dto.UsuarioDTO;
+import com.codesdf.unimatch.model.RolUsuario;
 import com.codesdf.unimatch.model.Usuario;
 import com.codesdf.unimatch.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,26 +25,24 @@ public class UsuarioService {
     private final InteresService interesService;
 
     @Transactional
-    public UsuarioDTO registrarUsuario(RegistroDTO registroDTO) {
-        if (usuarioRepository.existsByEmail(registroDTO.getEmail())) {
-            throw new RuntimeException("El email ya está en uso");
+    public Usuario registrarUsuario(RegistroDTO dto) {
+        if (usuarioRepository.findByEmail(dto.getEmail()).isPresent()) {
+            throw new RuntimeException("Email en uso");
         }
 
-        Usuario usuario = new Usuario();
-        usuario.setNombre(registroDTO.getNombre());
-        usuario.setEmail(registroDTO.getEmail());
-        usuario.setTelefono(registroDTO.getTelefono());
-        usuario.setPassword(passwordEncoder.encode(registroDTO.getPassword()));
-        usuario.setCarrera(registroDTO.getCarrera());
-        usuario.setSemestre(registroDTO.getSemestre());
+
+        Usuario u = new Usuario();
+        u.setNombre(dto.getNombre());
+        u.setEmail(dto.getEmail());
+        u.setTelefono(dto.getTelefono());
+        u.setPassword(passwordEncoder.encode(dto.getPassword()));
+
 
         // Asignar rol por defecto
-        HashSet<String> roles = new HashSet<>();
-        roles.add("ROLE_USER");
-        usuario.setRoles(roles);
+        u.getRoles().add(RolUsuario.BUSCADOR);
 
-        usuario = usuarioRepository.save(usuario);
-        return convertirADTO(usuario);
+
+        return usuarioRepository.save(u);
     }
 
     public List<UsuarioDTO> obtenerTodosLosUsuarios() {
@@ -52,35 +51,36 @@ public class UsuarioService {
                 .collect(Collectors.toList());
     }
 
-    public UsuarioDTO obtenerUsuarioPorId(Long id) {
-        return usuarioRepository.findById(id)
-                .map(this::convertirADTO)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+    public UsuarioDTO obtenerPorId(Long id) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado con id: " + id));
+
+        return convertirADTO(usuario);
     }
 
-    public PerfilCompletoDTO obtenerPerfilCompleto(Long usuarioId) {
-        UsuarioDTO usuarioDTO = obtenerUsuarioPorId(usuarioId);
-        return new PerfilCompletoDTO(
-                usuarioDTO,
-                preferenciaService.obtenerPreferenciaPorUsuarioId(usuarioId),
-                interesService.obtenerInteresPorUsuarioId(usuarioId)
-        );
+
+    public List<Usuario> obtenerPorRol(RolUsuario rol) {
+        return usuarioRepository.findByRol(rol);
     }
 
-    public Optional<Usuario> buscarPorEmail(String email) {
+    public Optional<Usuario> obtenerPorEmail(String email) {
         return usuarioRepository.findByEmail(email);
     }
-
     private UsuarioDTO convertirADTO(Usuario usuario) {
         return new UsuarioDTO(
                 usuario.getId(),
                 usuario.getNombre(),
                 usuario.getEmail(),
-                usuario.getTelefono(),
-                usuario.getCarrera(),
-                usuario.getSemestre(),
-                usuario.getFotoPerfil(),
-                usuario.getRoles()
+                usuario.getTelefono()
+
         );
+    }
+    // Método para asignar rol (añadir a set)
+    public Usuario asignarRol(Long usuarioId, RolUsuario rol) {
+        Usuario u = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        u.getRoles().add(rol);
+        return usuarioRepository.save(u);
     }
 }

@@ -20,24 +20,27 @@ public class JwtTokenProvider {
     @Value("${app.jwt.expiration}")
     private int jwtExpirationInMs;
 
+    private Key getSigningKey() {
+        // Usar el mismo método en ambos lugares
+        return Keys.hmacShaKeyFor(jwtSecret.getBytes());
+    }
+
     public String generarToken(Authentication authentication) {
         String username = authentication.getName();
         Date fechaActual = new Date();
         Date fechaExpiracion = new Date(fechaActual.getTime() + jwtExpirationInMs);
 
-        Key key = Keys.hmacShaKeyFor(jwtSecret.getBytes());
-
         return Jwts.builder()
                 .setSubject(username)
                 .setIssuedAt(new Date())
                 .setExpiration(fechaExpiracion)
-                .signWith(key, SignatureAlgorithm.HS512)
+                .signWith(getSigningKey(), SignatureAlgorithm.HS512)
                 .compact();
     }
 
     public String obtenerNombreUsuarioDelJwt(String token) {
         Claims claims = Jwts.parserBuilder()
-                .setSigningKey(jwtSecret.getBytes())
+                .setSigningKey(getSigningKey()) // Usar el mismo método
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
@@ -48,11 +51,12 @@ public class JwtTokenProvider {
     public boolean validarToken(String token) {
         try {
             Jwts.parserBuilder()
-                    .setSigningKey(jwtSecret.getBytes())
+                    .setSigningKey(getSigningKey()) // Usar el mismo método
                     .build()
                     .parseClaimsJws(token);
             return true;
         } catch (Exception e) {
+            System.err.println("Error validando token: " + e.getMessage());
             return false;
         }
     }
