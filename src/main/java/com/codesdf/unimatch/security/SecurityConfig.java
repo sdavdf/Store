@@ -34,7 +34,10 @@ public class SecurityConfig {
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(jwtAuthenticationEntryPoint))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**", "/public/**", "/api/usuarios/**").permitAll()
+                        .requestMatchers("/auth/**", "/public/**",  "/alojamientos",  "/usuarios/*/perfil",           // Perfil público de usuarios ✅
+                                "/usuarios/*/seguidores",       // Seguidores públicos ✅
+                                "/usuarios/*/siguiendo",        // Siguiendo públicos ✅
+                                "/usuarios/buscar").permitAll()
                         .anyRequest().authenticated()
                 );
 

@@ -6,6 +6,7 @@ import com.codesdf.unimatch.service.AlojamientoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -31,25 +32,36 @@ public class AlojamientoController {
 
     // POST - Crear nuevo alojamiento (solo ofertantes y admin)
     @PostMapping
-    @PreAuthorize("hasAnyRole('OFERTANTE', 'ADMIN')")
-    public ResponseEntity<AlojamientoDTO> crearAlojamiento(@RequestBody AlojamientoRequest request) {
-        return ResponseEntity.ok(alojamientoService.crearAlojamiento(request));
+    @PreAuthorize("isAuthenticated()") // ← Solo necesita estar autenticado
+    public ResponseEntity<AlojamientoDTO> crearAlojamiento(
+            @RequestBody AlojamientoRequest request,
+            Authentication authentication) {
+
+        String emailUsuario = authentication.getName();
+        AlojamientoDTO alojamientoCreado = alojamientoService.crearAlojamiento(request, emailUsuario);
+        return ResponseEntity.ok(alojamientoCreado);
     }
 
     // PUT - Actualizar alojamiento (solo ofertantes y admin)
     @PutMapping("/{id}")
-    //@PreAuthorize("hasAnyRole('OFERTANTE', 'ADMIN')")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<AlojamientoDTO> actualizarAlojamiento(
             @PathVariable Long id,
-            @RequestBody AlojamientoRequest request) {
-        return ResponseEntity.ok(alojamientoService.actualizarAlojamiento(id, request));
+            @RequestBody AlojamientoRequest request,
+            Authentication authentication) {
+
+        String emailUsuario = authentication.getName();
+        return ResponseEntity.ok(alojamientoService.actualizarAlojamiento(id, request, emailUsuario));
     }
 
-    // DELETE - Eliminar alojamiento (solo ofertantes y admin)
     @DeleteMapping("/{id}")
-    //@PreAuthorize("hasAnyRole('OFERTANTE', 'ADMIN')")
-    public ResponseEntity<Void> eliminarAlojamiento(@PathVariable Long id) {
-        alojamientoService.eliminarAlojamiento(id);
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Void> eliminarAlojamiento(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        String emailUsuario = authentication.getName();
+        alojamientoService.eliminarAlojamiento(id, emailUsuario);
         return ResponseEntity.noContent().build();
     }
 
@@ -105,5 +117,13 @@ public class AlojamientoController {
     public ResponseEntity<List<AlojamientoDTO>> buscarPorDistanciaMaxima(
             @RequestParam Double distanciaMax) {
         return ResponseEntity.ok(alojamientoService.buscarPorDistanciaMaxima(distanciaMax));
+    }
+
+    @GetMapping("/mis-publicaciones")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<List<AlojamientoDTO>> obtenerMisPublicaciones(Authentication authentication) {
+        String emailUsuario = authentication.getName();
+        List<AlojamientoDTO> misPublicaciones = alojamientoService.obtenerMisPublicaciones(emailUsuario);
+        return ResponseEntity.ok(misPublicaciones);
     }
 }

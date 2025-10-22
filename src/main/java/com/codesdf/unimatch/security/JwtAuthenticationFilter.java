@@ -28,24 +28,39 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        try {
-            String token = obtenerJwtDeLaSolicitud(request);
 
-            if (StringUtils.hasText(token) && jwtTokenProvider.validarToken(token)
-                    && SecurityContextHolder.getContext().getAuthentication() == null) {
+        String token = obtenerJwtDeLaSolicitud(request);
 
-                String username = jwtTokenProvider.obtenerNombreUsuarioDelJwt(token);
-                UserDetails userDetails = customUserDetailsService.loadUserByUsername(username);
+        // DEBUG DETALLADO
+        System.out.println("\n=== 🔐 FILTRO JWT ===");
+        System.out.println("🔐 URL: " + request.getRequestURI());
+        System.out.println("🔐 Método: " + request.getMethod());
+        System.out.println("🔐 Token presente: " + (token != null ? "SÍ" : "NO"));
 
-                UsernamePasswordAuthenticationToken authenticationToken =
-                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+        if (StringUtils.hasText(token)) {
+            boolean esValido = jwtTokenProvider.validarToken(token);
+            System.out.println("🔐 Token válido: " + esValido);
 
-                authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+            if (esValido && SecurityContextHolder.getContext().getAuthentication() == null) {
+                try {
+                    String username = jwtTokenProvider.obtenerNombreUsuarioDelJwt(token);
+                    System.out.println("🔐 Usuario autenticado: " + username);
 
-                SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+                    UserDetails userDetails = customUserDetailsService.loadUserByUsername(username);
+
+                    UsernamePasswordAuthenticationToken authenticationToken =
+                            new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                    authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+
+                    System.out.println("✅ Autenticación exitosa para: " + username);
+
+                } catch (Exception e) {
+                    System.err.println("❌ Error en autenticación: " + e.getMessage());
+                }
             }
-        } catch (Exception ex) {
-            logger.error("No se pudo establecer la autenticación del usuario", ex);
+        } else {
+            System.out.println("⚠️  No se encontró token en el header Authorization");
         }
 
         filterChain.doFilter(request, response);

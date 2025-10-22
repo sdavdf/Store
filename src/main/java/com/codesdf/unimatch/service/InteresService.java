@@ -1,57 +1,47 @@
 package com.codesdf.unimatch.service;
 
-import com.codesdf.unimatch.dto.InteresDTO;
 import com.codesdf.unimatch.model.Interes;
 import com.codesdf.unimatch.model.Usuario;
 import com.codesdf.unimatch.repository.InteresRepository;
-import com.codesdf.unimatch.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class InteresService {
     private final InteresRepository interesRepository;
-    private final UsuarioRepository usuarioRepository;
 
-    @Transactional
-    public InteresDTO guardarInteres(Long usuarioId, InteresDTO interesDTO) {
-        Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+    public Interes guardarIntereses(Interes interes) {
+        return interesRepository.save(interes);
+    }
 
-        Interes interes = interesRepository.findByUsuarioId(usuarioId)
-                .orElse(new Interes());
+    public Optional<Interes> obtenerPorUsuario(Usuario usuario) {
+        return interesRepository.findByUsuario(usuario);
+    }
 
+    public Optional<Interes> obtenerPorUsuarioId(Long usuarioId) {
+        return interesRepository.findByUsuarioId(usuarioId);
+    }
+
+    public List<Interes> buscarInteresesSimilares(String personalidad, String nivelLimpieza, String horarioEstudio) {
+        return interesRepository.findWithSimilarInterests(personalidad, nivelLimpieza, horarioEstudio);
+    }
+
+    public List<Interes> buscarPorHobbies(List<String> hobbies) {
+        return interesRepository.findByHobbiesIn(hobbies);
+    }
+
+    public Interes crearInteresesPorDefecto(Usuario usuario) {
+        Interes interes = new Interes();
         interes.setUsuario(usuario);
-        interes.setMusica(interesDTO.getMusica());
-        interes.setDeportes(interesDTO.getDeportes());
-        interes.setHobbies(interesDTO.getHobbies());
-        interes.setFiestas(interesDTO.getFiestas());
-        interes.setNivelLimpieza(interesDTO.getNivelLimpieza());
-        interes.setPersonalidad(interesDTO.getPersonalidad());
-        interes.setHorarioEstudio(interesDTO.getHorarioEstudio());
+        interes.setFiestas(false);
+        interes.setNivelLimpieza("Alto");
+        interes.setPersonalidad("Equilibrado");
+        interes.setHorarioEstudio("Noche");
 
-        interes = interesRepository.save(interes);
-        return convertirADTO(interes);
-    }
-
-    public InteresDTO obtenerInteresPorUsuarioId(Long usuarioId) {
-        return interesRepository.findByUsuarioId(usuarioId)
-                .map(this::convertirADTO)
-                .orElseThrow(() -> new RuntimeException("Intereses no encontrados"));
-    }
-
-    private InteresDTO convertirADTO(Interes interes) {
-        return new InteresDTO(
-                interes.getId(),
-                interes.getMusica(),
-                interes.getDeportes(),
-                interes.getHobbies(),
-                interes.getFiestas(),
-                interes.getNivelLimpieza(),
-                interes.getPersonalidad(),
-                interes.getHorarioEstudio()
-        );
+        return interesRepository.save(interes);
     }
 }

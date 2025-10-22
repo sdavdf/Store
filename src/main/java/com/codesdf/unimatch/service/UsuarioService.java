@@ -1,18 +1,21 @@
 package com.codesdf.unimatch.service;
 
-import com.codesdf.unimatch.dto.PerfilCompletoDTO;
-import com.codesdf.unimatch.dto.RegistroDTO;
 import com.codesdf.unimatch.dto.UsuarioDTO;
+import com.codesdf.unimatch.dto.RegistroDTO;
+import com.codesdf.unimatch.dto.UsuarioPerfilDTO;
 import com.codesdf.unimatch.model.RolUsuario;
 import com.codesdf.unimatch.model.Usuario;
 import com.codesdf.unimatch.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashSet;
+import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -21,8 +24,8 @@ import java.util.stream.Collectors;
 public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
-    private final PreferenciaService preferenciaService;
-    private final InteresService interesService;
+
+    // === MÉTODOS EXISTENTES (Usando UsuarioDTO) ===
 
     @Transactional
     public Usuario registrarUsuario(RegistroDTO dto) {
@@ -30,35 +33,59 @@ public class UsuarioService {
             throw new RuntimeException("Email en uso");
         }
 
-
         Usuario u = new Usuario();
         u.setNombre(dto.getNombre());
         u.setEmail(dto.getEmail());
         u.setTelefono(dto.getTelefono());
         u.setPassword(passwordEncoder.encode(dto.getPassword()));
-
+        u.setFechaRegistro(LocalDateTime.now());
 
         // Asignar rol por defecto
         u.getRoles().add(RolUsuario.BUSCADOR);
-
 
         return usuarioRepository.save(u);
     }
 
     public List<UsuarioDTO> obtenerTodosLosUsuarios() {
         return usuarioRepository.findAll().stream()
-                .map(this::convertirADTO)
+                .map(this::convertirAUsuarioDTO)
                 .collect(Collectors.toList());
     }
-
 
     public UsuarioDTO obtenerPorId(Long id) {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado con id: " + id));
-
-        return convertirADTO(usuario);
+        return convertirAUsuarioDTO(usuario);
     }
 
+    // === NUEVOS MÉTODOS PARA PERFIL COMPLETO (UsuarioPerfilDTO) ===
+
+    public UsuarioPerfilDTO obtenerPerfilCompletoPorId(Long id) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado con id: " + id));
+        return convertirAUsuarioPerfilDTO(usuario);
+    }
+
+    public UsuarioPerfilDTO obtenerPerfilCompletoPorEmail(String email) {
+        Usuario usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado con email: " + email));
+        return convertirAUsuarioPerfilDTO(usuario);
+    }
+
+    public List<UsuarioPerfilDTO> buscarUsuariosPerfilPorNombre(String nombre) {
+        return usuarioRepository.findByNombreContainingIgnoreCase(nombre).stream()
+                .map(this::convertirAUsuarioPerfilDTO)
+                .collect(Collectors.toList());
+    }
+
+    public List<UsuarioPerfilDTO> obtenerPerfilesPorRol(RolUsuario rol) {
+        return usuarioRepository.findByRol(rol).stream()
+                .map(this::convertirAUsuarioPerfilDTO)
+                .collect(Collectors.toList());
+    }
+
+
+    // === MÉTODOS PARA ENTIDAD USUARIO ===
 
     public List<Usuario> obtenerPorRol(RolUsuario rol) {
         return usuarioRepository.findByRol(rol);
@@ -67,20 +94,146 @@ public class UsuarioService {
     public Optional<Usuario> obtenerPorEmail(String email) {
         return usuarioRepository.findByEmail(email);
     }
-    private UsuarioDTO convertirADTO(Usuario usuario) {
-        return new UsuarioDTO(
-                usuario.getId(),
-                usuario.getNombre(),
-                usuario.getEmail(),
-                usuario.getTelefono()
 
-        );
+    public Optional<Usuario> obtenerEntidadPorId(Long id) {
+        return usuarioRepository.findById(id);
     }
-    // Método para asignar rol (añadir a set)
+
     public Usuario asignarRol(Long usuarioId, RolUsuario rol) {
         Usuario u = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
         u.getRoles().add(rol);
         return usuarioRepository.save(u);
+    }
+
+    public Usuario actualizarUsuario(Usuario usuario) {
+        return usuarioRepository.save(usuario);
+    }
+
+    // === MÉTODOS PARA FUNCIONALIDADES SOCIALES ===
+
+    @Transactional
+    public void seguirUsuario(Long seguidorId, Long seguidoId) {
+        Usuario seguidor = usuarioRepository.findById(seguidorId)
+                .orElseThrow(() -> new RuntimeException("Seguidor no encontrado"));
+        Usuario seguido = usuarioRepository.findById(seguidoId)
+                .orElseThrow(() -> new RuntimeException("Usuario a seguir no encontrado"));
+
+        if (seguidorId.equals(seguidoId)) {
+            throw new RuntimeException("No puedes seguirte a ti mismo");
+        }
+
+        if (usuarioRepository.existsBySeguidorIdAndSeguidoId(seguidorId, seguidoId)) {
+            throw new RuntimeException("Ya sigues a este usuario");
+        }
+
+        seguidor.getSiguiendo().add(seguido);
+        usuarioRepository.save(seguidor);
+    }
+
+    @Transactional
+    public void dejarDeSeguirUsuario(Long seguidorId, Long seguidoId) {
+        Usuario seguidor = usuarioRepository.findById(seguidorId)
+                .orElseThrow(() -> new RuntimeException("Seguidor no encontrado"));
+        Usuario seguido = usuarioRepository.findById(seguidoId)
+                .orElseThrow(() -> new RuntimeException("Usuario a dejar de seguir no encontrado"));
+
+        if (!usuarioRepository.existsBySeguidorIdAndSeguidoId(seguidorId, seguidoId)) {
+            throw new RuntimeException("No sigues a este usuario");
+        }
+
+        seguidor.getSiguiendo().remove(seguido);
+        usuarioRepository.save(seguidor);
+    }
+
+    public List<UsuarioPerfilDTO> obtenerSeguidoresPerfil(Long usuarioId) {
+        List<Usuario> seguidores = usuarioRepository.findSeguidoresByUsuarioId(usuarioId);
+        return seguidores.stream()
+                .map(this::convertirAUsuarioPerfilDTO)
+                .collect(Collectors.toList());
+    }
+
+    public List<UsuarioPerfilDTO> obtenerSiguiendoPerfil(Long usuarioId) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        return usuario.getSiguiendo().stream()
+                .map(this::convertirAUsuarioPerfilDTO)
+                .collect(Collectors.toList());
+    }
+
+    public boolean verificarSiSigo(Long seguidorId, Long seguidoId) {
+        return usuarioRepository.existsBySeguidorIdAndSeguidoId(seguidorId, seguidoId);
+    }
+
+    public List<UsuarioPerfilDTO> obtenerUsuariosRecomendadosPerfil(Long usuarioId) {
+        PageRequest pageable = PageRequest.of(0, 10);
+        List<Usuario> recomendados = usuarioRepository.findRecomendadosExcludingUser(usuarioId, pageable);
+        return recomendados.stream()
+                .map(this::convertirAUsuarioPerfilDTO)
+                .collect(Collectors.toList());
+    }
+
+    public Map<String, Object> obtenerEstadisticasUsuario(Long usuarioId) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        Map<String, Object> stats = new HashMap<>();
+        stats.put("totalSeguidores", obtenerSeguidores(usuarioId).size());
+        stats.put("totalSiguiendo", obtenerSiguiendo(usuarioId).size());
+        stats.put("totalPublicaciones", 0);
+        stats.put("fechaRegistro", usuario.getFechaRegistro());
+        stats.put("esVerificado", usuario.getRoles().contains(RolUsuario.ADMIN));
+
+        return stats;
+    }
+
+    // === MÉTODOS PRIVADOS DE CONVERSIÓN ===
+
+    /**
+     * Convierte a UsuarioDTO (simple - para listas básicas)
+     */
+    private UsuarioDTO convertirAUsuarioDTO(Usuario usuario) {
+        UsuarioDTO dto = new UsuarioDTO();
+        dto.setId(usuario.getId());
+        dto.setNombre(usuario.getNombre());
+        dto.setEmail(usuario.getEmail());
+        dto.setTelefono(usuario.getTelefono());
+        // Solo campos básicos según tu UsuarioDTO
+        return dto;
+    }
+
+    /**
+     * Convierte a UsuarioPerfilDTO (completo - para perfil social)
+     */
+    private UsuarioPerfilDTO convertirAUsuarioPerfilDTO(Usuario usuario) {
+        UsuarioPerfilDTO dto = new UsuarioPerfilDTO();
+        dto.setId(usuario.getId());
+        dto.setNombre(usuario.getNombre());
+        dto.setEmail(usuario.getEmail());
+        dto.setTelefono(usuario.getTelefono());
+        dto.setFotoPerfil(usuario.getFotoPerfil());
+        dto.setGenero(usuario.getGenero());
+        dto.setEdad(usuario.getEdad());
+        dto.setCarrera(usuario.getCarrera());
+        dto.setSemestre(usuario.getSemestre());
+        dto.setFechaRegistro(usuario.getFechaRegistro());
+
+
+        // Estadísticas sociales
+        dto.setTotalSeguidores(obtenerSeguidores(usuario.getId()).size());
+        dto.setTotalSiguiendo(obtenerSiguiendo(usuario.getId()).size());
+
+        return dto;
+    }
+
+    // Métodos auxiliares para las relaciones
+    private List<Usuario> obtenerSeguidores(Long usuarioId) {
+        return usuarioRepository.findSeguidoresByUsuarioId(usuarioId);
+    }
+
+    private List<Usuario> obtenerSiguiendo(Long usuarioId) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        return List.copyOf(usuario.getSiguiendo());
     }
 }

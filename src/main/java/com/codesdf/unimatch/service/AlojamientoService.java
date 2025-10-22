@@ -3,11 +3,13 @@ package com.codesdf.unimatch.service;
 import com.codesdf.unimatch.dto.AlojamientoDTO;
 import com.codesdf.unimatch.dto.AlojamientoRequest;
 import com.codesdf.unimatch.model.Alojamiento;
+import com.codesdf.unimatch.model.Usuario;
 import com.codesdf.unimatch.repository.AlojamientoRepository;
 import com.codesdf.unimatch.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -17,6 +19,17 @@ public class AlojamientoService {
 
     private final AlojamientoRepository alojamientoRepository;
     private final UsuarioRepository usuarioRepository;
+
+
+    public AlojamientoDTO crearAlojamiento(AlojamientoRequest request, String emailUsuario) {
+        Usuario publicador = usuarioRepository.findByEmail(emailUsuario)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        Alojamiento alojamiento = new Alojamiento();
+        alojamiento.setPublicador(publicador);
+
+        return guardarAlojamientoDesdeRequest(alojamiento, request);
+    }
 
 
     public List<AlojamientoDTO> obtenerTodos() {
@@ -37,16 +50,27 @@ public class AlojamientoService {
         return guardarAlojamientoDesdeRequest(alojamiento, request);
     }
 
-    public AlojamientoDTO actualizarAlojamiento(Long id, AlojamientoRequest request) {
+
+    public AlojamientoDTO actualizarAlojamiento(Long id, AlojamientoRequest request, String emailUsuario) {
         Alojamiento alojamiento = alojamientoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Alojamiento no encontrado con id: " + id));
+                .orElseThrow(() -> new RuntimeException("Alojamiento no encontrado"));
+
+        // Verificar que el usuario sea el dueño
+        if (!alojamiento.getPublicador().getEmail().equals(emailUsuario)) {
+            throw new RuntimeException("Solo el publicador puede modificar este alojamiento");
+        }
+
         return guardarAlojamientoDesdeRequest(alojamiento, request);
     }
 
-    public void eliminarAlojamiento(Long id) {
-        if (!alojamientoRepository.existsById(id)) {
-            throw new RuntimeException("Alojamiento no encontrado con id: " + id);
+    public void eliminarAlojamiento(Long id, String emailUsuario) {
+        Alojamiento alojamiento = alojamientoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Alojamiento no encontrado"));
+
+        if (!alojamiento.getPublicador().getEmail().equals(emailUsuario)) {
+            throw new RuntimeException("Solo el publicador puede eliminar este alojamiento");
         }
+
         alojamientoRepository.deleteById(id);
     }
 
@@ -102,6 +126,11 @@ public class AlojamientoService {
                 .collect(Collectors.toList());
     }
 
+    // En AlojamientoService.java
+    public Optional<Alojamiento> obtenerEntityPorId(Long id) {
+        return alojamientoRepository.findById(id);
+    }
+
     public List<AlojamientoDTO> ordenarPorPrecioDesc() {
         return alojamientoRepository.findAllByOrderByPrecioDesc()
                 .stream()
@@ -140,6 +169,16 @@ public class AlojamientoService {
         return convertToDTO(saved);
     }
 
+    public List<AlojamientoDTO> obtenerMisPublicaciones(String emailUsuario) {
+        Usuario publicador = usuarioRepository.findByEmail(emailUsuario)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        return alojamientoRepository.findByPublicador(publicador) // ✅ findByPublicador
+                .stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
     private AlojamientoDTO convertToDTO(Alojamiento alojamiento) {
         AlojamientoDTO dto = new AlojamientoDTO();
         dto.setId(alojamiento.getId());
@@ -153,6 +192,13 @@ public class AlojamientoService {
         dto.setDireccion(alojamiento.getDireccion());
         dto.setFotos(alojamiento.getFotos());
         dto.setCaracteristicas(alojamiento.getCaracteristicas());
+
+
+        if (alojamiento.getPublicador() != null) {
+            dto.setPublicadorNombre(alojamiento.getPublicador().getNombre());
+            dto.setPublicadorId(alojamiento.getPublicador().getId());
+        }
+
         return dto;
     }
 }

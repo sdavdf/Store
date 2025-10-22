@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import java.util.HashSet;
 import java.util.Set;
 
+
 @Entity
 @Table(name = "alojamientos")
 @Data
@@ -27,18 +28,13 @@ public class Alojamiento {
     private String direccion;
     private String longitud;
 
-    // 🔹 Relación con el usuario ofertante
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id")
-    private Usuario ofertante;
+    private Usuario publicador;
 
     @ElementCollection
-    @CollectionTable(name = "fotos_alojamiento", joinColumns = @JoinColumn(name = "alojamiento_id"))
-    @Column(name = "url_foto")
     private Set<String> fotos = new HashSet<>();
 
     @ElementCollection
-    @CollectionTable(name = "caracteristicas_alojamiento", joinColumns = @JoinColumn(name = "alojamiento_id"))
-    @Column(name = "caracteristica")
     private Set<String> caracteristicas = new HashSet<>();
 }

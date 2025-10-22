@@ -1,55 +1,47 @@
 package com.codesdf.unimatch.service;
 
-import com.codesdf.unimatch.dto.PreferenciaDTO;
 import com.codesdf.unimatch.model.Preferencia;
 import com.codesdf.unimatch.model.Usuario;
 import com.codesdf.unimatch.repository.PreferenciaRepository;
-import com.codesdf.unimatch.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class PreferenciaService {
     private final PreferenciaRepository preferenciaRepository;
-    private final UsuarioRepository usuarioRepository;
 
-    @Transactional
-    public PreferenciaDTO guardarPreferencia(Long usuarioId, PreferenciaDTO preferenciaDTO) {
-        Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+    public Preferencia guardarPreferencias(Preferencia preferencia) {
+        return preferenciaRepository.save(preferencia);
+    }
 
-        Preferencia preferencia = preferenciaRepository.findByUsuarioId(usuarioId)
-                .orElse(new Preferencia());
+    public Optional<Preferencia> obtenerPorUsuario(Usuario usuario) {
+        return preferenciaRepository.findByUsuario(usuario);
+    }
 
+    public Optional<Preferencia> obtenerPorUsuarioId(Long usuarioId) {
+        return preferenciaRepository.findByUsuarioId(usuarioId);
+    }
+
+    public List<Preferencia> buscarPreferenciasSimilares(Double presupuestoMin, Double presupuestoMax,
+                                                         Boolean compartirHabitacion, Double distanciaMin) {
+        return preferenciaRepository.findWithSimilarPreferences(presupuestoMin, presupuestoMax,
+                compartirHabitacion, distanciaMin);
+    }
+
+    public Preferencia crearPreferenciasPorDefecto(Usuario usuario) {
+        Preferencia preferencia = new Preferencia();
         preferencia.setUsuario(usuario);
-        preferencia.setPreferenciaUbicacion(preferenciaDTO.getPreferenciaUbicacion());
-        preferencia.setPresupuestoMax(preferenciaDTO.getPresupuestoMax());
-        preferencia.setCompartirHabitacion(preferenciaDTO.getCompartirHabitacion());
-        preferencia.setFumador(preferenciaDTO.getFumador());
-        preferencia.setMascotasPermitidas(preferenciaDTO.getMascotasPermitidas());
-        preferencia.setHorasDormirPreferidas(preferenciaDTO.getHorasDormirPreferidas());
+        preferencia.setPresupuestoMax(1000.0);
+        preferencia.setCompartirHabitacion(false);
+        preferencia.setFumador(false);
+        preferencia.setMascotasPermitidas(false);
+        preferencia.setDistanciaMaxima(5.0);
+        preferencia.setTipoAlojamientoPreferido("Habitación");
 
-        preferencia = preferenciaRepository.save(preferencia);
-        return convertirADTO(preferencia);
-    }
-
-    public PreferenciaDTO obtenerPreferenciaPorUsuarioId(Long usuarioId) {
-        return preferenciaRepository.findByUsuarioId(usuarioId)
-                .map(this::convertirADTO)
-                .orElseThrow(() -> new RuntimeException("Preferencias no encontradas"));
-    }
-
-    private PreferenciaDTO convertirADTO(Preferencia preferencia) {
-        return new PreferenciaDTO(
-                preferencia.getId(),
-                preferencia.getPreferenciaUbicacion(),
-                preferencia.getPresupuestoMax(),
-                preferencia.getCompartirHabitacion(),
-                preferencia.getFumador(),
-                preferencia.getMascotasPermitidas(),
-                preferencia.getHorasDormirPreferidas()
-        );
+        return preferenciaRepository.save(preferencia);
     }
 }

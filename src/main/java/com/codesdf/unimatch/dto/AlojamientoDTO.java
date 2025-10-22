@@ -21,4 +21,9 @@ public class AlojamientoDTO {
     private String longitud;
     private Set<String> fotos;
     private Set<String> caracteristicas;
+
+
+    // Información del ofertante
+    private String publicadorNombre;
+    private Long publicadorId;
 }
