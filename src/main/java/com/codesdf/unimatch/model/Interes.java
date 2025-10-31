@@ -1,5 +1,6 @@
 package com.codesdf.unimatch.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -19,6 +20,7 @@ public class Interes {
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id")
+    @JsonBackReference(value = "usuario-intereses")
     private Usuario usuario;
 
     @ElementCollection
@@ -37,8 +39,7 @@ public class Interes {
     private Set<String> hobbies = new HashSet<>();
 
     private Boolean fiestas;
-    private String nivelLimpieza; // Alto, Medio, Bajo
-    private String personalidad;  // Introvertido, Extrovertido, etc.
-    private String horarioEstudio; // Mañana, Tarde, Noche
-
+    private String nivelLimpieza;
+    private String personalidad;
+    private String horarioEstudio;
 }

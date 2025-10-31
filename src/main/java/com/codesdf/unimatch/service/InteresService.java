@@ -44,4 +44,15 @@ public class InteresService {
 
         return interesRepository.save(interes);
     }
+
+    // Eliminar intereses
+    public void eliminarIntereses(Long interesId) {
+        interesRepository.deleteById(interesId);
+    }
+
+    // Eliminar intereses por usuario
+    public void eliminarInteresesPorUsuario(Usuario usuario) {
+        Optional<Interes> interes = interesRepository.findByUsuario(usuario);
+        interes.ifPresent(i -> interesRepository.deleteById(i.getId()));
+    }
 }

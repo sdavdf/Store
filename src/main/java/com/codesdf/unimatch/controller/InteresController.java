@@ -11,6 +11,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/intereses")
@@ -21,7 +22,40 @@ public class InteresController {
     private final UsuarioService usuarioService;
 
     /**
-     * Obtener mis intereses
+     * CREAR mis intereses (nuevo endpoint)
+     */
+    @PostMapping("/mi-perfil")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<?> crearMisIntereses(
+            @RequestBody CrearInteresRequest request,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+        Usuario usuario = usuarioService.obtenerPorEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        // Verificar si ya tiene intereses
+        if (interesService.obtenerPorUsuario(usuario).isPresent()) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Ya tienes intereses configurados. Usa PUT para actualizar."));
+        }
+
+        Interes interes = new Interes();
+        interes.setUsuario(usuario);
+        interes.setMusica(request.getMusica());
+        interes.setDeportes(request.getDeportes());
+        interes.setHobbies(request.getHobbies());
+        interes.setFiestas(request.getFiestas());
+        interes.setNivelLimpieza(request.getNivelLimpieza());
+        interes.setPersonalidad(request.getPersonalidad());
+        interes.setHorarioEstudio(request.getHorarioEstudio());
+
+        Interes creado = interesService.guardarIntereses(interes);
+        return ResponseEntity.ok(creado);
+    }
+
+    /**
+     * Obtener mis intereses - CREA automáticamente si no existen
      */
     @GetMapping("/mi-perfil")
     @PreAuthorize("isAuthenticated()")
@@ -31,7 +65,7 @@ public class InteresController {
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
         Interes interes = interesService.obtenerPorUsuario(usuario)
-                .orElseThrow(() -> new RuntimeException("Intereses no encontrados"));
+                .orElse(interesService.crearInteresesPorDefecto(usuario));
 
         return ResponseEntity.ok(interes);
     }
@@ -98,12 +132,59 @@ public class InteresController {
     }
 
     /**
+     * Eliminar mis intereses
+     */
+    @DeleteMapping("/mi-perfil")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Map<String, String>> eliminarMisIntereses(Authentication authentication) {
+        String email = authentication.getName();
+        Usuario usuario = usuarioService.obtenerPorEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        // Usar el nuevo método por usuario
+        interesService.eliminarInteresesPorUsuario(usuario);
+
+        return ResponseEntity.ok(Map.of("mensaje", "Intereses eliminados correctamente"));
+    }
+
+    /**
      * Obtener intereses de un usuario (público)
      */
     @GetMapping("/usuario/{usuarioId}")
     public ResponseEntity<Interes> obtenerInteresesUsuario(@PathVariable Long usuarioId) {
-        Interes interes = interesService.obtenerPorUsuarioId(usuarioId)
-                .orElseThrow(() -> new RuntimeException("Intereses no encontrados"));
+        Usuario usuario = usuarioService.obtenerEntidadPorId(usuarioId)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        Interes interes = interesService.obtenerPorUsuario(usuario)
+                .orElse(null);
+
         return ResponseEntity.ok(interes);
+    }
+
+    // Clase interna para el request de creación
+    public static class CrearInteresRequest {
+        private Set<String> musica;
+        private Set<String> deportes;
+        private Set<String> hobbies;
+        private Boolean fiestas;
+        private String nivelLimpieza;
+        private String personalidad;
+        private String horarioEstudio;
+
+        // Getters y Setters
+        public Set<String> getMusica() { return musica; }
+        public void setMusica(Set<String> musica) { this.musica = musica; }
+        public Set<String> getDeportes() { return deportes; }
+        public void setDeportes(Set<String> deportes) { this.deportes = deportes; }
+        public Set<String> getHobbies() { return hobbies; }
+        public void setHobbies(Set<String> hobbies) { this.hobbies = hobbies; }
+        public Boolean getFiestas() { return fiestas; }
+        public void setFiestas(Boolean fiestas) { this.fiestas = fiestas; }
+        public String getNivelLimpieza() { return nivelLimpieza; }
+        public void setNivelLimpieza(String nivelLimpieza) { this.nivelLimpieza = nivelLimpieza; }
+        public String getPersonalidad() { return personalidad; }
+        public void setPersonalidad(String personalidad) { this.personalidad = personalidad; }
+        public String getHorarioEstudio() { return horarioEstudio; }
+        public void setHorarioEstudio(String horarioEstudio) { this.horarioEstudio = horarioEstudio; }
     }
 }

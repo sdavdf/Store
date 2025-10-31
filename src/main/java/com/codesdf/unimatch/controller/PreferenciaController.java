@@ -21,7 +21,41 @@ public class PreferenciaController {
     private final UsuarioService usuarioService;
 
     /**
-     * Obtener mis preferencias
+     * CREAR mis preferencias (nuevo endpoint)
+     */
+    @PostMapping("/mi-perfil")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<?> crearMisPreferencias(
+            @RequestBody CrearPreferenciaRequest request,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+        Usuario usuario = usuarioService.obtenerPorEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        // Verificar si ya tiene preferencias
+        if (preferenciaService.obtenerPorUsuario(usuario).isPresent()) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Ya tienes preferencias configuradas. Usa PUT para actualizar."));
+        }
+
+        Preferencia preferencia = new Preferencia();
+        preferencia.setUsuario(usuario);
+        preferencia.setPreferenciaUbicacion(request.getPreferenciaUbicacion());
+        preferencia.setPresupuestoMax(request.getPresupuestoMax());
+        preferencia.setCompartirHabitacion(request.getCompartirHabitacion());
+        preferencia.setFumador(request.getFumador());
+        preferencia.setMascotasPermitidas(request.getMascotasPermitidas());
+        preferencia.setHorasDormirPreferidas(request.getHorasDormirPreferidas());
+        preferencia.setDistanciaMaxima(request.getDistanciaMaxima());
+        preferencia.setTipoAlojamientoPreferido(request.getTipoAlojamientoPreferido());
+
+        Preferencia creada = preferenciaService.guardarPreferencias(preferencia);
+        return ResponseEntity.ok(creada);
+    }
+
+    /**
+     * Obtener mis preferencias - CREA automáticamente si no existen
      */
     @GetMapping("/mi-perfil")
     @PreAuthorize("isAuthenticated()")
@@ -31,7 +65,7 @@ public class PreferenciaController {
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
         Preferencia preferencia = preferenciaService.obtenerPorUsuario(usuario)
-                .orElseThrow(() -> new RuntimeException("Preferencias no encontradas"));
+                .orElse(preferenciaService.crearPreferenciasPorDefecto(usuario));
 
         return ResponseEntity.ok(preferencia);
     }
@@ -79,8 +113,58 @@ public class PreferenciaController {
      */
     @GetMapping("/usuario/{usuarioId}")
     public ResponseEntity<Preferencia> obtenerPreferenciasUsuario(@PathVariable Long usuarioId) {
-        Preferencia preferencia = preferenciaService.obtenerPorUsuarioId(usuarioId)
-                .orElseThrow(() -> new RuntimeException("Preferencias no encontradas"));
+        Usuario usuario = usuarioService.obtenerEntidadPorId(usuarioId)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        Preferencia preferencia = preferenciaService.obtenerPorUsuario(usuario)
+                .orElse(null);
+
         return ResponseEntity.ok(preferencia);
+    }
+
+    /**
+     * Eliminar mis preferencias
+     */
+    @DeleteMapping("/mi-perfil")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Map<String, String>> eliminarMisPreferencias(Authentication authentication) {
+        String email = authentication.getName();
+        Usuario usuario = usuarioService.obtenerPorEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        // Usar el nuevo método por usuario
+        preferenciaService.eliminarPreferenciasPorUsuario(usuario);
+
+        return ResponseEntity.ok(Map.of("mensaje", "Preferencias eliminadas correctamente"));
+    }
+
+    // Clase interna para el request de creación
+    public static class CrearPreferenciaRequest {
+        private String preferenciaUbicacion;
+        private Double presupuestoMax;
+        private Boolean compartirHabitacion;
+        private Boolean fumador;
+        private Boolean mascotasPermitidas;
+        private String horasDormirPreferidas;
+        private Double distanciaMaxima;
+        private String tipoAlojamientoPreferido;
+
+        // Getters y Setters
+        public String getPreferenciaUbicacion() { return preferenciaUbicacion; }
+        public void setPreferenciaUbicacion(String preferenciaUbicacion) { this.preferenciaUbicacion = preferenciaUbicacion; }
+        public Double getPresupuestoMax() { return presupuestoMax; }
+        public void setPresupuestoMax(Double presupuestoMax) { this.presupuestoMax = presupuestoMax; }
+        public Boolean getCompartirHabitacion() { return compartirHabitacion; }
+        public void setCompartirHabitacion(Boolean compartirHabitacion) { this.compartirHabitacion = compartirHabitacion; }
+        public Boolean getFumador() { return fumador; }
+        public void setFumador(Boolean fumador) { this.fumador = fumador; }
+        public Boolean getMascotasPermitidas() { return mascotasPermitidas; }
+        public void setMascotasPermitidas(Boolean mascotasPermitidas) { this.mascotasPermitidas = mascotasPermitidas; }
+        public String getHorasDormirPreferidas() { return horasDormirPreferidas; }
+        public void setHorasDormirPreferidas(String horasDormirPreferidas) { this.horasDormirPreferidas = horasDormirPreferidas; }
+        public Double getDistanciaMaxima() { return distanciaMaxima; }
+        public void setDistanciaMaxima(Double distanciaMaxima) { this.distanciaMaxima = distanciaMaxima; }
+        public String getTipoAlojamientoPreferido() { return tipoAlojamientoPreferido; }
+        public void setTipoAlojamientoPreferido(String tipoAlojamientoPreferido) { this.tipoAlojamientoPreferido = tipoAlojamientoPreferido; }
     }
 }

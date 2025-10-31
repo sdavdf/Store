@@ -10,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -45,7 +46,7 @@ public class SolicitudController {
     }
 
     /**
-     * Obtener mis solicitudes enviadas
+     * Obtener TODAS mis solicitudes enviadas (todos los estados)
      */
     @GetMapping("/enviadas")
     @PreAuthorize("isAuthenticated()")
@@ -59,7 +60,7 @@ public class SolicitudController {
     }
 
     /**
-     * Obtener solicitudes recibidas (para mis alojamientos)
+     * Obtener TODAS mis solicitudes recibidas (todos los estados)
      */
     @GetMapping("/recibidas")
     @PreAuthorize("isAuthenticated()")
@@ -70,6 +71,79 @@ public class SolicitudController {
 
         List<Solicitud> solicitudes = solicitudService.obtenerSolicitudesRecibidas(usuario.getId());
         return ResponseEntity.ok(solicitudes);
+    }
+
+    /**
+     * Obtener mis solicitudes enviadas por estado específico
+     */
+    @GetMapping("/enviadas/estado/{estado}")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<List<Solicitud>> obtenerMisSolicitudesEnviadasPorEstado(
+            @PathVariable Solicitud.EstadoSolicitud estado,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+        Usuario usuario = usuarioService.obtenerPorEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        List<Solicitud> solicitudes = solicitudService.obtenerSolicitudesEnviadasPorEstado(usuario.getId(), estado);
+        return ResponseEntity.ok(solicitudes);
+    }
+
+    /**
+     * Obtener mis solicitudes recibidas por estado específico
+     */
+    @GetMapping("/recibidas/estado/{estado}")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<List<Solicitud>> obtenerSolicitudesRecibidasPorEstado(
+            @PathVariable Solicitud.EstadoSolicitud estado,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+        Usuario usuario = usuarioService.obtenerPorEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        List<Solicitud> solicitudes = solicitudService.obtenerSolicitudesRecibidasPorEstado(usuario.getId(), estado);
+        return ResponseEntity.ok(solicitudes);
+    }
+
+    /**
+     * Obtener historial completo de solicitudes (con filtros opcionales)
+     */
+    @GetMapping("/historial")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Map<String, Object>> obtenerHistorialSolicitudes(
+            @RequestParam(required = false) Solicitud.EstadoSolicitud estado,
+            @RequestParam(required = false, defaultValue = "enviadas") String tipo,
+            Authentication authentication) {
+
+        String email = authentication.getName();
+        Usuario usuario = usuarioService.obtenerPorEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        List<Solicitud> solicitudes;
+
+        if (estado != null) {
+            if ("enviadas".equals(tipo)) {
+                solicitudes = solicitudService.obtenerSolicitudesEnviadasPorEstado(usuario.getId(), estado);
+            } else {
+                solicitudes = solicitudService.obtenerSolicitudesRecibidasPorEstado(usuario.getId(), estado);
+            }
+        } else {
+            if ("enviadas".equals(tipo)) {
+                solicitudes = solicitudService.obtenerSolicitudesEnviadas(usuario.getId());
+            } else {
+                solicitudes = solicitudService.obtenerSolicitudesRecibidas(usuario.getId());
+            }
+        }
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("solicitudes", solicitudes);
+        response.put("total", solicitudes.size());
+        response.put("tipo", tipo);
+        response.put("estado", estado);
+
+        return ResponseEntity.ok(response);
     }
 
     /**

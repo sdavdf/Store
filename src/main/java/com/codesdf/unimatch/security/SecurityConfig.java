@@ -34,10 +34,55 @@ public class SecurityConfig {
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(jwtAuthenticationEntryPoint))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**", "/public/**",  "/alojamientos",  "/usuarios/*/perfil",           // Perfil público de usuarios ✅
-                                "/usuarios/*/seguidores",       // Seguidores públicos ✅
-                                "/usuarios/*/siguiendo",        // Siguiendo públicos ✅
-                                "/usuarios/buscar").permitAll()
+                        .requestMatchers(
+                                "/auth/**",
+                                "/api/auth/**",
+                                "/public/**",
+
+                                // Alojamientos públicos
+                                "/alojamientos",
+                                "/alojamientos/{id:[0-9]+}",
+                                "/alojamientos/buscar",
+                                "/alojamientos/filtros",
+                                "/alojamientos/ordenar/**",
+                                "/alojamientos/filtros/**",
+
+                                // Usuarios públicos
+                                "/api/usuarios/{id:[0-9]+}/perfil",
+                                "/api/usuarios/{id:[0-9]+}/seguidores",
+                                "/api/usuarios/{id:[0-9]+}/siguiendo",
+                                "/api/usuarios/buscar",
+                                "/api/usuarios/rol/**"
+                        ).permitAll()
+
+                        // 🔐 ENDPOINTS PRIVADOS (requieren autenticación)
+                        .requestMatchers(
+                                // Usuarios privados
+                                "/api/usuarios/mi-perfil",
+                                "/api/usuarios/mi-perfil/**",
+                                "/api/usuarios/{id:[0-9]+}/seguir",
+                                "/api/usuarios/{id:[0-9]+}/sigo",
+                                "/api/usuarios/recomendados",
+
+                                // Preferencias e intereses
+                                "/api/preferencias/**",
+                                "/api/intereses/**",
+                                "/api/intereses/usuario/mi-perfil/**",
+
+
+                                // Alojamientos privados
+                                "/alojamientos/mis-publicaciones",
+                                "/alojamientos",
+                                "/alojamientos/{id:[0-9]+}",
+
+                                // Solicitudes
+                                "/api/solicitudes/**",
+
+                                // Recomendaciones
+                                "/api/recomendaciones/**"
+                        ).authenticated()
+
+                        // Cualquier otra solicitud requiere autenticación
                         .anyRequest().authenticated()
                 );
 

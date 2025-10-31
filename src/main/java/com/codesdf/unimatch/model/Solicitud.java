@@ -1,5 +1,6 @@
 package com.codesdf.unimatch.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -18,14 +19,17 @@ public class Solicitud {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "solicitante_id")
+    @JsonBackReference(value = "usuario-solicitudes-enviadas")
     private Usuario solicitante;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "receptor_id")
+    @JsonBackReference(value = "usuario-solicitudes-recibidas")
     private Usuario receptor;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "alojamiento_id")
+    @JsonBackReference(value = "alojamiento-solicitudes")
     private Alojamiento alojamiento;
 
     private String mensaje;
@@ -36,7 +40,7 @@ public class Solicitud {
     private EstadoSolicitud estado; // PENDIENTE, ACEPTADA, RECHAZADA, CANCELADA
 
     private String motivoRechazo;
-    private Double ofertaPrecio; // Si quiere negociar el precio
+    private Double ofertaPrecio;
 
     public enum EstadoSolicitud {
         PENDIENTE, ACEPTADA, RECHAZADA, CANCELADA

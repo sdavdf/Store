@@ -56,14 +56,35 @@ public class SolicitudService {
     public List<Solicitud> obtenerSolicitudesEnviadas(Long usuarioId) {
         Usuario usuario = usuarioService.obtenerEntidadPorId(usuarioId)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-        return solicitudRepository.findBySolicitanteAndEstado(usuario, Solicitud.EstadoSolicitud.PENDIENTE);
+        return solicitudRepository.findBySolicitante(usuario);
     }
 
     public List<Solicitud> obtenerSolicitudesRecibidas(Long usuarioId) {
         Usuario usuario = usuarioService.obtenerEntidadPorId(usuarioId)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-        return solicitudRepository.findByReceptorAndEstado(usuario, Solicitud.EstadoSolicitud.PENDIENTE);
+        return solicitudRepository.findByReceptor(usuario);
     }
+
+    /**
+     * Obtener solicitudes por estado específico
+     */
+    public List<Solicitud> obtenerSolicitudesEnviadasPorEstado(Long usuarioId, Solicitud.EstadoSolicitud estado) {
+        Usuario usuario = usuarioService.obtenerEntidadPorId(usuarioId)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        return solicitudRepository.findBySolicitanteAndEstado(usuario, estado);
+    }
+
+    /**
+     * Obtener solicitudes recibidas por estado específico
+     */
+    public List<Solicitud> obtenerSolicitudesRecibidasPorEstado(Long usuarioId, Solicitud.EstadoSolicitud estado) {
+        Usuario usuario = usuarioService.obtenerEntidadPorId(usuarioId)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        return solicitudRepository.findByReceptorAndEstado(usuario, estado);
+    }
+
 
     public List<Solicitud> obtenerSolicitudesPorAlojamiento(Long alojamientoId) {
         Alojamiento alojamiento = alojamientoService.obtenerEntityPorId(alojamientoId)

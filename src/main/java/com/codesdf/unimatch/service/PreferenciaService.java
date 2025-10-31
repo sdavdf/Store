@@ -42,6 +42,17 @@ public class PreferenciaService {
         preferencia.setDistanciaMaxima(5.0);
         preferencia.setTipoAlojamientoPreferido("Habitación");
 
-        return preferenciaRepository.save(preferencia);
+        return preferencia;
+    }
+
+    // Eliminar preferencias
+    public void eliminarPreferencias(Long preferenciaId) {
+        preferenciaRepository.deleteById(preferenciaId);
+    }
+
+    // Eliminar preferencias por usuario
+    public void eliminarPreferenciasPorUsuario(Usuario usuario) {
+        Optional<Preferencia> preferencia = preferenciaRepository.findByUsuario(usuario);
+        preferencia.ifPresent(p -> preferenciaRepository.deleteById(p.getId()));
     }
 }

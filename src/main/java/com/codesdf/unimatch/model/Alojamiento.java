@@ -1,12 +1,13 @@
 package com.codesdf.unimatch.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import java.util.HashSet;
 import java.util.Set;
-
 
 @Entity
 @Table(name = "alojamientos")
@@ -30,6 +31,7 @@ public class Alojamiento {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id")
+    @JsonBackReference(value = "usuario-alojamientos")
     private Usuario publicador;
 
     @ElementCollection
@@ -37,4 +39,8 @@ public class Alojamiento {
 
     @ElementCollection
     private Set<String> caracteristicas = new HashSet<>();
+
+    @OneToMany(mappedBy = "alojamiento", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference(value = "alojamiento-solicitudes")
+    private Set<Solicitud> solicitudes = new HashSet<>();
 }

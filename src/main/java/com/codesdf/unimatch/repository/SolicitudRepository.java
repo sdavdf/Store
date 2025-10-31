@@ -15,6 +15,11 @@ import java.util.Optional;
 @Repository
 public interface SolicitudRepository extends JpaRepository<Solicitud, Long> {
 
+    // Buscar TODAS las solicitudes enviadas por un usuario
+    List<Solicitud> findBySolicitante(Usuario solicitante);
+
+    // Buscar TODAS las solicitudes recibidas por un usuario
+    List<Solicitud> findByReceptor(Usuario receptor);
     // Solicitudes enviadas por un usuario
     List<Solicitud> findBySolicitanteAndEstado(Usuario solicitante, EstadoSolicitud estado);
 

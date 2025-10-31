@@ -1,5 +1,6 @@
 package com.codesdf.unimatch.model;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -29,7 +30,7 @@ public class Usuario {
     private Integer edad;
     private String carrera;
     private Integer semestre;
-    private String bio; // Descripción del perfil
+    private String bio;
     private LocalDateTime fechaRegistro;
     private LocalDateTime ultimaConexion;
     private Boolean perfilCompletado = false;
@@ -52,18 +53,23 @@ public class Usuario {
 
     // Relaciones con otras entidades
     @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference(value = "usuario-preferencias")
     private Preferencia preferencias;
 
     @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference(value = "usuario-intereses")
     private Interes intereses;
 
     @OneToMany(mappedBy = "publicador", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference(value = "usuario-alojamientos")
     private Set<Alojamiento> alojamientos = new HashSet<>();
 
     @OneToMany(mappedBy = "solicitante", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference(value = "usuario-solicitudes-enviadas")
     private Set<Solicitud> solicitudesEnviadas = new HashSet<>();
 
     @OneToMany(mappedBy = "receptor", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference(value = "usuario-solicitudes-recibidas")
     private Set<Solicitud> solicitudesRecibidas = new HashSet<>();
 
 }

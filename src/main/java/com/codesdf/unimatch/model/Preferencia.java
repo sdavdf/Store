@@ -1,5 +1,6 @@
 package com.codesdf.unimatch.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -17,6 +18,7 @@ public class Preferencia {
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id")
+    @JsonBackReference(value = "usuario-preferencias")
     private Usuario usuario;
 
     private String preferenciaUbicacion;
@@ -26,6 +28,5 @@ public class Preferencia {
     private Boolean mascotasPermitidas;
     private String horasDormirPreferidas;
     private Double distanciaMaxima;
-    private String tipoAlojamientoPreferido; // casa, residencia, habitación, etc.
-
+    private String tipoAlojamientoPreferido;
 }
