@@ -34,26 +34,27 @@ public class InteresController {
         Usuario usuario = usuarioService.obtenerPorEmail(email)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        // Verificar si ya tiene intereses
-        if (interesService.obtenerPorUsuario(usuario).isPresent()) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("error", "Ya tienes intereses configurados. Usa PUT para actualizar."));
+        // En lugar de verificar y rechazar, obtenemos o creamos
+        Interes interes = interesService.obtenerPorUsuario(usuario)
+                .orElse(new Interes()); // Si no existe, creamos uno nuevo
+
+        // Si el interés ya existe, lo actualizamos; si no, configuramos el usuario
+        if (interes.getId() == null) {
+            interes.setUsuario(usuario);
         }
 
-        Interes interes = new Interes();
-        interes.setUsuario(usuario);
-        interes.setMusica(request.getMusica());
-        interes.setDeportes(request.getDeportes());
-        interes.setHobbies(request.getHobbies());
-        interes.setFiestas(request.getFiestas());
-        interes.setNivelLimpieza(request.getNivelLimpieza());
-        interes.setPersonalidad(request.getPersonalidad());
-        interes.setHorarioEstudio(request.getHorarioEstudio());
+        // Actualizar campos con los datos del request
+        if (request.getMusica() != null) interes.setMusica(request.getMusica());
+        if (request.getDeportes() != null) interes.setDeportes(request.getDeportes());
+        if (request.getHobbies() != null) interes.setHobbies(request.getHobbies());
+        if (request.getFiestas() != null) interes.setFiestas(request.getFiestas());
+        if (request.getNivelLimpieza() != null) interes.setNivelLimpieza(request.getNivelLimpieza());
+        if (request.getPersonalidad() != null) interes.setPersonalidad(request.getPersonalidad());
+        if (request.getHorarioEstudio() != null) interes.setHorarioEstudio(request.getHorarioEstudio());
 
-        Interes creado = interesService.guardarIntereses(interes);
-        return ResponseEntity.ok(creado);
+        Interes guardado = interesService.guardarIntereses(interes);
+        return ResponseEntity.ok(guardado);
     }
-
     /**
      * Obtener mis intereses - CREA automáticamente si no existen
      */

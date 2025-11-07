@@ -56,6 +56,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     System.out.println("✅ Autenticación exitosa para: " + username);
 
                 } catch (Exception e) {
+                    logger.error("No se pudo establecer la autenticación del usuario: {}", e.getMessage());
                     System.err.println("❌ Error en autenticación: " + e.getMessage());
                 }
             }

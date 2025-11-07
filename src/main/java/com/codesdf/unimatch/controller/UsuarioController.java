@@ -1,5 +1,6 @@
 package com.codesdf.unimatch.controller;
 
+import com.codesdf.unimatch.dto.PerfilEstadoDTO;
 import com.codesdf.unimatch.dto.UsuarioDTO;
 import com.codesdf.unimatch.dto.UsuarioPerfilDTO;
 import com.codesdf.unimatch.model.RolUsuario;
@@ -11,6 +12,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -76,6 +78,60 @@ public class UsuarioController {
         UsuarioPerfilDTO perfil = usuarioService.obtenerPerfilCompletoPorEmail(email); // ✅ Usa PerfilDTO
         return ResponseEntity.ok(perfil);
     }
+
+    @PatchMapping("/mi-perfil/perfil-completado")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<?> marcarPerfilCompletado(
+            @RequestBody(required = false) PerfilCompletadoRequest req,
+            Authentication authentication
+    ) {
+        try {
+            System.out.println("🎯 PATCH /perfil-completado - Request recibida");
+            System.out.println("🔍 Headers - Auth: " + authentication.getName());
+            System.out.println("🔍 Body recibido: " + req);
+
+            if (req == null || req.getCompletado() == null) {
+                System.out.println("❌ Body inválido o vacío");
+                return ResponseEntity.badRequest().body(Map.of(
+                        "error", "Campo 'completado' es requerido",
+                        "ejemplo", "{\"completado\": true}"
+                ));
+            }
+
+            boolean completado = req.getCompletado();
+            System.out.println("🔄 Marcando perfil como completado: " + completado + " para usuario: " + authentication.getName());
+
+            // Ejecutar el servicio
+            usuarioService.marcarPerfilCompletado(authentication.getName(), completado);
+
+            System.out.println("✅ Perfil actualizado exitosamente en BD");
+
+            return ResponseEntity.ok(Map.of(
+                    "message", "Perfil actualizado exitosamente",
+                    "completado", completado,
+                    "usuario", authentication.getName()
+            ));
+
+        } catch (Exception e) {
+            System.err.println("❌ Error en marcarPerfilCompletado: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.badRequest().body(Map.of(
+                    "error", "Error actualizando perfil",
+                    "detalle", e.getMessage()
+            ));
+        }
+    }
+
+    // UsuarioController.java
+    @GetMapping("/mi-perfil/estado")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<PerfilEstadoDTO> obtenerEstadoPerfil(Authentication authentication) {
+        String email = authentication.getName();
+        boolean completado = usuarioService.obtenerPerfilCompletadoPorEmail(email);
+        return ResponseEntity.ok(new PerfilEstadoDTO(completado));
+    }
+
+
 
     /**
      * Actualizar MI perfil
@@ -253,5 +309,29 @@ public class UsuarioController {
 
         public RolUsuario getRol() { return rol; }
         public void setRol(RolUsuario rol) { this.rol = rol; }
+    }
+
+    // Clase request mejorada
+    public static class PerfilCompletadoRequest {
+        private Boolean completado;
+
+        // Para compatibilidad con diferentes nombres
+        private Boolean perfilCompletado;
+
+        public Boolean getCompletado() {
+            return completado != null ? completado : perfilCompletado;
+        }
+
+        public void setCompletado(Boolean completado) {
+            this.completado = completado;
+        }
+
+        public Boolean getPerfilCompletado() {
+            return perfilCompletado;
+        }
+
+        public void setPerfilCompletado(Boolean perfilCompletado) {
+            this.perfilCompletado = perfilCompletado;
+        }
     }
 }

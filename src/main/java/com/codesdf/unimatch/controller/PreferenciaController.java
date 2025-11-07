@@ -33,14 +33,16 @@ public class PreferenciaController {
         Usuario usuario = usuarioService.obtenerPorEmail(email)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        // Verificar si ya tiene preferencias
-        if (preferenciaService.obtenerPorUsuario(usuario).isPresent()) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("error", "Ya tienes preferencias configuradas. Usa PUT para actualizar."));
+        // BUSCAR PREFERENCIAS EXISTENTES O CREAR NUEVAS (igual que InteresesController)
+        Preferencia preferencia = preferenciaService.obtenerPorUsuario(usuario)
+                .orElse(new Preferencia()); // Si no existe, creamos uno nuevo
+
+        // Si es nuevo, establecer el usuario
+        if (preferencia.getId() == null) {
+            preferencia.setUsuario(usuario);
         }
 
-        Preferencia preferencia = new Preferencia();
-        preferencia.setUsuario(usuario);
+        // Actualizar campos con los datos del request
         preferencia.setPreferenciaUbicacion(request.getPreferenciaUbicacion());
         preferencia.setPresupuestoMax(request.getPresupuestoMax());
         preferencia.setCompartirHabitacion(request.getCompartirHabitacion());
@@ -50,8 +52,8 @@ public class PreferenciaController {
         preferencia.setDistanciaMaxima(request.getDistanciaMaxima());
         preferencia.setTipoAlojamientoPreferido(request.getTipoAlojamientoPreferido());
 
-        Preferencia creada = preferenciaService.guardarPreferencias(preferencia);
-        return ResponseEntity.ok(creada);
+        Preferencia guardada = preferenciaService.guardarPreferencias(preferencia);
+        return ResponseEntity.ok(guardada);
     }
 
     /**

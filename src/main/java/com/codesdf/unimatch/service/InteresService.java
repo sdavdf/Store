@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -35,12 +36,23 @@ public class InteresService {
     }
 
     public Interes crearInteresesPorDefecto(Usuario usuario) {
+        // VERIFICAR si ya existen intereses para este usuario
+        Optional<Interes> interesesExistentes = interesRepository.findByUsuario(usuario);
+
+        if (interesesExistentes.isPresent()) {
+            return interesesExistentes.get(); // Retorna los existentes
+        }
+
+        // Solo crear nuevos si no existen
         Interes interes = new Interes();
         interes.setUsuario(usuario);
+        interes.setMusica(Set.of("Pop", "Rock"));
+        interes.setDeportes(Set.of("Fútbol", "Baloncesto"));
+        interes.setHobbies(Set.of("Leer", "Cine"));
         interes.setFiestas(false);
-        interes.setNivelLimpieza("Alto");
-        interes.setPersonalidad("Equilibrado");
-        interes.setHorarioEstudio("Noche");
+        interes.setNivelLimpieza("MEDIO");
+        interes.setPersonalidad("EXTROVERTIDO");
+        interes.setHorarioEstudio("TARDE");
 
         return interesRepository.save(interes);
     }

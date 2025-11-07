@@ -40,11 +40,19 @@ public class UsuarioService {
         u.setPassword(passwordEncoder.encode(dto.getPassword()));
         u.setFechaRegistro(LocalDateTime.now());
 
+        u.setPerfilCompletado(false);
+
+        System.out.println("🔍 Nuevo usuario - perfilCompletado: " + u.getPerfilCompletado());
+
+
+
         // Asignar rol por defecto
         u.getRoles().add(RolUsuario.BUSCADOR);
 
-        return usuarioRepository.save(u);
-    }
+        Usuario guardado = usuarioRepository.save(u);
+        System.out.println("✅ Usuario guardado - perfilCompletado: " + guardado.getPerfilCompletado());
+
+        return guardado;    }
 
     public List<UsuarioDTO> obtenerTodosLosUsuarios() {
         return usuarioRepository.findAll().stream()
@@ -71,6 +79,29 @@ public class UsuarioService {
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado con email: " + email));
         return convertirAUsuarioPerfilDTO(usuario);
     }
+
+    // UsuarioService.java
+    public boolean obtenerPerfilCompletadoPorEmail(String email) {
+        Usuario u = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        return Boolean.TRUE.equals(u.getPerfilCompletado());
+    }
+
+
+    public void marcarPerfilCompletado(String email, boolean completado) {
+        System.out.println("🔧 UsuarioService.marcarPerfilCompletado - email: " + email + ", completado: " + completado);
+
+        Usuario usuario = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + email));
+
+        System.out.println("🔧 Usuario encontrado: " + usuario.getId() + ", estado anterior: " + usuario.getPerfilCompletado());
+
+        usuario.setPerfilCompletado(completado);
+        Usuario usuarioGuardado = usuarioRepository.save(usuario);
+
+        System.out.println("✅ Estado guardado en BD: " + usuarioGuardado.getPerfilCompletado());
+    }
+
 
     public List<UsuarioPerfilDTO> buscarUsuariosPerfilPorNombre(String nombre) {
         return usuarioRepository.findByNombreContainingIgnoreCase(nombre).stream()

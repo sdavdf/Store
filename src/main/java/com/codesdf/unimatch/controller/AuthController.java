@@ -44,26 +44,37 @@ public class AuthController {
         String token = jwtTokenProvider.generarToken(authentication);
 
         // Obtener usuario logueado
-        UsuarioDTO usuario = usuarioService.obtenerPorEmail(loginDTO.getEmail())
-                .map(u -> new UsuarioDTO(
-                        u.getId(),
-                        u.getNombre(),
-                        u.getEmail(),
-                        u.getTelefono()
-                ))
+        Usuario usuario = usuarioService.obtenerPorEmail(loginDTO.getEmail())
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        // ✅ CREAR un objeto de respuesta personalizado que incluya perfilCompletado
+        Map<String, Object> usuarioResponse = new HashMap<>();
+        usuarioResponse.put("id", usuario.getId());
+        usuarioResponse.put("nombre", usuario.getNombre());
+        usuarioResponse.put("email", usuario.getEmail());
+        usuarioResponse.put("telefono", usuario.getTelefono());
+        usuarioResponse.put("perfilCompletado", usuario.getPerfilCompletado()); // ✅ AÑADIR ESTE CAMPO
 
         Map<String, Object> response = new HashMap<>();
         response.put("token", token);
-        response.put("usuario", usuario);
+        response.put("usuario", usuarioResponse);
 
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/registro")
-    public ResponseEntity<UsuarioDTO> registro(@RequestBody RegistroDTO registroDTO) {
+    public ResponseEntity<Map<String, Object>> registro(@RequestBody RegistroDTO registroDTO) {
         Usuario u = usuarioService.registrarUsuario(registroDTO);
-        UsuarioDTO dto = new UsuarioDTO(u.getId(), u.getNombre(), u.getEmail(), u.getTelefono());
-        return ResponseEntity.ok(dto);
+
+        // ✅ Devolver también perfilCompletado en el registro
+        Map<String, Object> usuarioResponse = new HashMap<>();
+        usuarioResponse.put("id", u.getId());
+        usuarioResponse.put("nombre", u.getNombre());
+        usuarioResponse.put("email", u.getEmail());
+        usuarioResponse.put("telefono", u.getTelefono());
+        usuarioResponse.put("perfilCompletado", u.getPerfilCompletado());
+
+
+        return ResponseEntity.ok(usuarioResponse);
     }
 }

@@ -11,4 +11,6 @@ public class PerfilCompletoDTO {
     private UsuarioDTO usuario;
     private PreferenciaDTO preferencia;
     private InteresDTO interes;
+
+
 }

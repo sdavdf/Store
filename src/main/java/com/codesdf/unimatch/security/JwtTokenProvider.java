@@ -20,13 +20,11 @@ public class JwtTokenProvider {
     private int jwtExpirationInMs;
 
     private Key getSigningKey() {
-        try {
-            System.out.println("🔐 Longitud de clave secreta: " + jwtSecret.getBytes().length + " bytes");
-            return Keys.hmacShaKeyFor(jwtSecret.getBytes());
-        } catch (Exception e) {
-            System.err.println("❌ Error creando clave: " + e.getMessage());
-            throw new RuntimeException("Error creando clave JWT", e);
+        // Asegúrate de que la clave tenga al menos 64 caracteres
+        if (jwtSecret == null || jwtSecret.length() < 64) {
+            throw new IllegalStateException("JWT secret debe tener al menos 64 caracteres para HS512");
         }
+        return Keys.hmacShaKeyFor(jwtSecret.getBytes());
     }
 
     public String generarToken(Authentication authentication) {
