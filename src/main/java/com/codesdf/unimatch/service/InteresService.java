@@ -1,3 +1,4 @@
+// com.codesdf.unimatch.service.InteresService
 package com.codesdf.unimatch.service;
 
 import com.codesdf.unimatch.model.Interes;
@@ -6,9 +7,7 @@ import com.codesdf.unimatch.repository.InteresRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -31,24 +30,24 @@ public class InteresService {
         return interesRepository.findWithSimilarInterests(personalidad, nivelLimpieza, horarioEstudio);
     }
 
-    public List<Interes> buscarPorHobbies(List<String> hobbies) {
+    // Firma flexible: acepta Collection en vez de List
+    public List<Interes> buscarPorHobbies(Collection<String> hobbies) {
         return interesRepository.findByHobbiesIn(hobbies);
     }
 
     public Interes crearInteresesPorDefecto(Usuario usuario) {
-        // VERIFICAR si ya existen intereses para este usuario
-        Optional<Interes> interesesExistentes = interesRepository.findByUsuario(usuario);
+        // Si ya existe, retorna
+        Optional<Interes> existentes = interesRepository.findByUsuario(usuario);
+        if (existentes.isPresent()) return existentes.get();
 
-        if (interesesExistentes.isPresent()) {
-            return interesesExistentes.get(); // Retorna los existentes
-        }
-
-        // Solo crear nuevos si no existen
         Interes interes = new Interes();
         interes.setUsuario(usuario);
-        interes.setMusica(Set.of("Pop", "Rock"));
-        interes.setDeportes(Set.of("Fútbol", "Baloncesto"));
-        interes.setHobbies(Set.of("Leer", "Cine"));
+
+        // 👇 Listas MUTABLES (no Set.of ni List.of)
+        interes.setMusica(new ArrayList<>(Arrays.asList("Pop", "Rock")));
+        interes.setDeportes(new ArrayList<>(Arrays.asList("Fútbol", "Baloncesto")));
+        interes.setHobbies(new ArrayList<>(Arrays.asList("Leer", "Cine")));
+
         interes.setFiestas(false);
         interes.setNivelLimpieza("MEDIO");
         interes.setPersonalidad("EXTROVERTIDO");
@@ -57,14 +56,12 @@ public class InteresService {
         return interesRepository.save(interes);
     }
 
-    // Eliminar intereses
     public void eliminarIntereses(Long interesId) {
         interesRepository.deleteById(interesId);
     }
 
-    // Eliminar intereses por usuario
     public void eliminarInteresesPorUsuario(Usuario usuario) {
-        Optional<Interes> interes = interesRepository.findByUsuario(usuario);
-        interes.ifPresent(i -> interesRepository.deleteById(i.getId()));
+        interesRepository.findByUsuario(usuario)
+                .ifPresent(i -> interesRepository.deleteById(i.getId()));
     }
 }

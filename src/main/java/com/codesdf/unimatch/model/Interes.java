@@ -1,18 +1,17 @@
+// com.codesdf.unimatch.model.Interes
 package com.codesdf.unimatch.model;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import java.util.HashSet;
-import java.util.Set;
+import lombok.*;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "intereses")
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
+@Getter @Setter
+@NoArgsConstructor @AllArgsConstructor
 public class Interes {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,19 +23,19 @@ public class Interes {
     private Usuario usuario;
 
     @ElementCollection
-    @CollectionTable(name = "generos_musicales", joinColumns = @JoinColumn(name = "interes_id"))
+    @CollectionTable(name = "interes_musica", joinColumns = @JoinColumn(name = "interes_id"))
     @Column(name = "genero")
-    private Set<String> musica = new HashSet<>();
+    private List<String> musica = new ArrayList<>();
 
     @ElementCollection
-    @CollectionTable(name = "deportes", joinColumns = @JoinColumn(name = "interes_id"))
+    @CollectionTable(name = "interes_deportes", joinColumns = @JoinColumn(name = "interes_id"))
     @Column(name = "deporte")
-    private Set<String> deportes = new HashSet<>();
+    private List<String> deportes = new ArrayList<>();
 
     @ElementCollection
-    @CollectionTable(name = "hobbies", joinColumns = @JoinColumn(name = "interes_id"))
+    @CollectionTable(name = "interes_hobbies", joinColumns = @JoinColumn(name = "interes_id"))
     @Column(name = "hobby")
-    private Set<String> hobbies = new HashSet<>();
+    private List<String> hobbies = new ArrayList<>();
 
     private Boolean fiestas;
     private String nivelLimpieza;

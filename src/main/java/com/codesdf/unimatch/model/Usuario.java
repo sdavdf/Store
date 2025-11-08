@@ -1,22 +1,25 @@
 package com.codesdf.unimatch.model;
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
 @Entity
 @Table(name = "usuarios")
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
+@Getter @Setter
+@ToString(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@JsonIgnoreProperties({"hibernateLazyInitializer","handler"})
 public class Usuario {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
+    @ToString.Include
     private Long id;
 
     private String nombre;
@@ -42,34 +45,51 @@ public class Usuario {
     @Column(name = "rol")
     private Set<RolUsuario> roles = new HashSet<>();
 
-    // Relaciones sociales
+    // ==========================
+    // Relaciones sociales (self many-to-many)
+    // ==========================
+    // Quiénes me siguen (inversa)
+    @ManyToMany(mappedBy = "siguiendo")
+    @ToString.Exclude @EqualsAndHashCode.Exclude
+    @JsonIgnore
+    private Set<Usuario> seguidores = new HashSet<>();
+
+    // A quiénes sigo (lado dueño con JoinTable)
     @ManyToMany
     @JoinTable(
             name = "seguidores",
             joinColumns = @JoinColumn(name = "seguidor_id"),
             inverseJoinColumns = @JoinColumn(name = "seguido_id")
     )
+    @ToString.Exclude @EqualsAndHashCode.Exclude
+    @JsonIgnore
     private Set<Usuario> siguiendo = new HashSet<>();
 
+    // ==========================
     // Relaciones con otras entidades
-    @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonManagedReference(value = "usuario-preferencias")
+    // ==========================
+    @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    @ToString.Exclude @EqualsAndHashCode.Exclude
+    @JsonIgnore
     private Preferencia preferencias;
 
-    @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonManagedReference(value = "usuario-intereses")
+    @OneToOne(mappedBy = "usuario", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    @ToString.Exclude @EqualsAndHashCode.Exclude
+    @JsonIgnore
     private Interes intereses;
 
-    @OneToMany(mappedBy = "publicador", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonManagedReference(value = "usuario-alojamientos")
+    @OneToMany(mappedBy = "publicador", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    @ToString.Exclude @EqualsAndHashCode.Exclude
+    @JsonIgnore
     private Set<Alojamiento> alojamientos = new HashSet<>();
 
-    @OneToMany(mappedBy = "solicitante", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonManagedReference(value = "usuario-solicitudes-enviadas")
+    @OneToMany(mappedBy = "solicitante", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    @ToString.Exclude @EqualsAndHashCode.Exclude
+    @JsonIgnore
     private Set<Solicitud> solicitudesEnviadas = new HashSet<>();
 
-    @OneToMany(mappedBy = "receptor", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonManagedReference(value = "usuario-solicitudes-recibidas")
+    @OneToMany(mappedBy = "receptor", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
+    @ToString.Exclude @EqualsAndHashCode.Exclude
+    @JsonIgnore
     private Set<Solicitud> solicitudesRecibidas = new HashSet<>();
-
 }

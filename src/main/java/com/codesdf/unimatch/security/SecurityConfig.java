@@ -51,9 +51,10 @@ public class SecurityConfig {
 
 
                                 // Usuarios públicos
-                                "/api/usuarios/{id:[0-9]+}/perfil",
-                                "/api/usuarios/{id:[0-9]+}/seguidores",
-                                "/api/usuarios/{id:[0-9]+}/siguiendo",
+                                "/usuarios/{id:[0-9]+}/perfil",
+                                "/usuarios/{id:[0-9]+}/seguidores",
+                                "/usuarios/{id:[0-9]+}/siguiendo",
+                                "/usuarios/{id:[0-9]+}/seguir",
                                 "/api/usuarios/buscar",
                                 "/api/usuarios/rol/**"
                         ).permitAll()
@@ -63,8 +64,8 @@ public class SecurityConfig {
                                 // Usuarios privados
                                 "/api/usuarios/mi-perfil",
                                 "/api/usuarios/mi-perfil/**",
-                                "/api/usuarios/{id:[0-9]+}/seguir",
-                                "/api/usuarios/{id:[0-9]+}/sigo",
+                                "/usuarios/{id:[0-9]+}/seguir",
+                                "/usuarios/{id:[0-9]+}/sigo",
                                 "/api/usuarios/recomendados",
 
                                 // Preferencias e intereses
