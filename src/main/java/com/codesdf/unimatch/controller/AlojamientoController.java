@@ -1,6 +1,7 @@
 package com.codesdf.unimatch.controller;
 
 import com.codesdf.unimatch.dto.AlojamientoDTO;
+import com.codesdf.unimatch.dto.AlojamientoFilterDTO;
 import com.codesdf.unimatch.dto.AlojamientoRequest;
 import com.codesdf.unimatch.service.AlojamientoService;
 import lombok.RequiredArgsConstructor;
@@ -125,5 +126,10 @@ public class AlojamientoController {
         String emailUsuario = authentication.getName();
         List<AlojamientoDTO> misPublicaciones = alojamientoService.obtenerMisPublicaciones(emailUsuario);
         return ResponseEntity.ok(misPublicaciones);
+    }
+
+    @GetMapping("/ordenar/recientes")
+    public ResponseEntity<List<AlojamientoFilterDTO>> ordenarPorRecientes() {
+        return ResponseEntity.ok(alojamientoService.listarRecientes());
     }
 }

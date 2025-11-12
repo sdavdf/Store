@@ -1,5 +1,6 @@
 package com.codesdf.unimatch.controller;
 
+import com.codesdf.unimatch.dto.SolicitudDetallesDTO;
 import com.codesdf.unimatch.model.Solicitud;
 import com.codesdf.unimatch.model.Usuario;
 import com.codesdf.unimatch.service.SolicitudService;
@@ -71,6 +72,14 @@ public class SolicitudController {
 
         List<Solicitud> solicitudes = solicitudService.obtenerSolicitudesRecibidas(usuario.getId());
         return ResponseEntity.ok(solicitudes);
+    }
+
+    // ===== Detalle por id =====
+    @GetMapping("/{id}/detalles")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<SolicitudDetallesDTO> obtenerDetalle(@PathVariable Long id, Authentication auth) {
+        // (opcional) validar que el usuario sea solicitante o receptor
+        return ResponseEntity.ok(solicitudService.obtenerDetalleDTO(id));
     }
 
     /**

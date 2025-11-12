@@ -1,5 +1,6 @@
 package com.codesdf.unimatch.service;
 
+import com.codesdf.unimatch.dto.SolicitudDetallesDTO;
 import com.codesdf.unimatch.model.*;
 import com.codesdf.unimatch.repository.SolicitudRepository;
 import lombok.RequiredArgsConstructor;
@@ -99,4 +100,44 @@ public class SolicitudService {
     public Long contarSolicitudesAceptadas(Long usuarioId) {
         return solicitudRepository.countSolicitudesAceptadas(usuarioId);
     }
+
+    public SolicitudDetallesDTO obtenerDetalleDTO(Long solicitudId) {
+        Solicitud s = solicitudRepository.findOneWithGraphById(solicitudId)
+                .orElseThrow(() -> new RuntimeException("Solicitud no encontrada"));
+        return toDTO(s);
+    }
+
+    private SolicitudDetallesDTO toDTO(Solicitud s) {
+        SolicitudDetallesDTO dto = new SolicitudDetallesDTO();
+        dto.id = s.getId();
+        dto.mensaje = s.getMensaje();
+        dto.fechaSolicitud = s.getFechaSolicitud();
+        dto.fechaRespuesta = s.getFechaRespuesta();
+        dto.estado = s.getEstado().name();
+        dto.motivoRechazo = s.getMotivoRechazo();
+        dto.ofertaPrecio = s.getOfertaPrecio();
+
+        Usuario solicitante = s.getSolicitante();
+        if (solicitante != null) {
+            dto.solicitanteId = solicitante.getId();
+            dto.solicitanteNombre = solicitante.getNombre();
+            dto.solicitanteEmail = solicitante.getEmail();
+            dto.solicitanteTelefono = solicitante.getTelefono();
+        }
+
+        Alojamiento a = s.getAlojamiento();
+        if (a != null) {
+            dto.alojamientoId = a.getId();
+            dto.alojamientoNombre = a.getNombre();
+            Usuario pub = a.getPublicador();
+            if (pub != null) {
+                dto.publicadorId = pub.getId();
+                dto.publicadorNombre = pub.getNombre();
+                dto.publicadorEmail = pub.getEmail();
+                dto.publicadorTelefono = pub.getTelefono();
+            }
+        }
+        return dto;
+    }
+
 }

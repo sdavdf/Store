@@ -47,6 +47,8 @@ public class SecurityConfig {
                                 "/alojamientos/ordenar/**",
                                 "/alojamientos/filtros/**",
 
+                                "/api/favoritos/**",
+
                                 "/api/usuarios/mi-perfil/perfil-completado",
 
 
@@ -73,6 +75,7 @@ public class SecurityConfig {
                                 "/api/intereses/**",
                                 "/api/intereses/usuario/mi-perfil/**",
 
+                                "/api/favoritos/**",
 
                                 // Alojamientos privados
                                 "/alojamientos/mis-publicaciones",

@@ -4,6 +4,7 @@ import com.codesdf.unimatch.model.Solicitud;
 import com.codesdf.unimatch.model.Usuario;
 import com.codesdf.unimatch.model.Alojamiento;
 import com.codesdf.unimatch.model.Solicitud.EstadoSolicitud;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -43,4 +44,7 @@ public interface SolicitudRepository extends JpaRepository<Solicitud, Long> {
 
     @Query("SELECT COUNT(s) FROM Solicitud s WHERE s.solicitante.id = :usuarioId AND s.estado = 'ACEPTADA'")
     Long countSolicitudesAceptadas(@Param("usuarioId") Long usuarioId);
+
+    @EntityGraph(attributePaths = {"alojamiento", "alojamiento.publicador", "solicitante"})
+    Optional<Solicitud> findOneWithGraphById(Long id);
 }

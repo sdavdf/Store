@@ -65,4 +65,7 @@ public interface AlojamientoRepository extends JpaRepository<Alojamiento, Long> 
 
     // Nuevo método para buscar alojamientos por ofertante
     List<Alojamiento> findByPublicador(Usuario publicador);
+
+    List<Alojamiento> findAllByOrderByFechaPublicacionDesc();
+
 }

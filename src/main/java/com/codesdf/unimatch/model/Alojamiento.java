@@ -6,6 +6,9 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
+
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -43,4 +46,9 @@ public class Alojamiento {
     @OneToMany(mappedBy = "alojamiento", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JsonManagedReference(value = "alojamiento-solicitudes")
     private Set<Solicitud> solicitudes = new HashSet<>();
+
+
+    @CreationTimestamp
+    @Column(name = "fecha_publicacion", updatable = false, nullable = false)
+    private LocalDateTime fechaPublicacion;
 }

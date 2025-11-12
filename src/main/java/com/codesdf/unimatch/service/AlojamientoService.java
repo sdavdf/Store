@@ -1,6 +1,7 @@
 package com.codesdf.unimatch.service;
 
 import com.codesdf.unimatch.dto.AlojamientoDTO;
+import com.codesdf.unimatch.dto.AlojamientoFilterDTO;
 import com.codesdf.unimatch.dto.AlojamientoRequest;
 import com.codesdf.unimatch.model.Alojamiento;
 import com.codesdf.unimatch.model.Usuario;
@@ -179,6 +180,7 @@ public class AlojamientoService {
                 .collect(Collectors.toList());
     }
 
+
     private AlojamientoDTO convertToDTO(Alojamiento alojamiento) {
         AlojamientoDTO dto = new AlojamientoDTO();
         dto.setId(alojamiento.getId());
@@ -201,4 +203,30 @@ public class AlojamientoService {
 
         return dto;
     }
+
+    public List<AlojamientoFilterDTO> listarRecientes() {
+        return alojamientoRepository.findAllByOrderByFechaPublicacionDesc()
+                .stream()
+                .map(this::convertToResumenDTO)
+                .collect(Collectors.toList());
+    }
+
+    private AlojamientoFilterDTO convertToResumenDTO(Alojamiento a) {
+        AlojamientoFilterDTO dto = new AlojamientoFilterDTO();
+        dto.setId(a.getId());
+        dto.setNombre(a.getNombre());
+        dto.setPrecio(a.getPrecio());
+        dto.setDistancia(a.getDistancia());
+        dto.setHabitaciones(a.getHabitaciones());
+        dto.setDireccion(a.getDireccion());
+        if (a.getPublicador() != null) {
+            dto.setPublicadorId(a.getPublicador().getId());
+            dto.setPublicadorNombre(a.getPublicador().getNombre());
+        }
+        dto.setFechaPublicacion(a.getFechaPublicacion());
+        return dto;
+    }
+
+
+
 }
