@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PerfilCompletoDTO {
-    private UsuarioDTO usuario;
+    private UsuarioPerfilDTO usuario;
     private PreferenciaDTO preferencia;
     private InteresDTO interes;
 

@@ -1,5 +1,6 @@
 package com.codesdf.unimatch.controller;
 
+import com.codesdf.unimatch.dto.PerfilCompletoDTO;
 import com.codesdf.unimatch.dto.PerfilEstadoDTO;
 import com.codesdf.unimatch.dto.UsuarioDTO;
 import com.codesdf.unimatch.dto.UsuarioPerfilDTO;
@@ -260,18 +261,36 @@ public class UsuarioController {
     }
 
     /**
-     * Asignar rol a usuario (admin)
+     * Asignar rol a usuario (desde frontend modo selección)
      */
     @PostMapping("/{id}/rol")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<UsuarioPerfilDTO> asignarRol(
             @PathVariable Long id,
-            @RequestBody AsignarRolRequest request) {
+            @RequestBody AsignarRolRequest request,
+            Authentication auth) {
+
+        System.out.println("🎯 POST /usuarios/" + id + "/rol llamado");
+        System.out.println("👤 Auth: " + auth.getName());
+        System.out.println("📦 Rol recibido en body: " + request.getRol());
 
         Usuario usuario = usuarioService.asignarRol(id, request.getRol());
         UsuarioPerfilDTO perfil = usuarioService.obtenerPerfilCompletoPorId(usuario.getId());
+
+        System.out.println("📩 [POST /rol] JSON recibido: " + request.getRol());
+
         return ResponseEntity.ok(perfil);
     }
+
+
+    @GetMapping("/mi-perfil/completo")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<PerfilCompletoDTO> obtenerMiPerfilCompleto(Authentication authentication) {
+        String emailUsuario = authentication.getName();
+        PerfilCompletoDTO perfil = usuarioService.obtenerMiPerfilCompleto(emailUsuario);
+        return ResponseEntity.ok(perfil);
+    }
+
 
     // === CLASES INTERNAS PARA REQUESTS ===
 

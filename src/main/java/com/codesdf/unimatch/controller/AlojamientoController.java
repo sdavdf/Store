@@ -4,12 +4,16 @@ import com.codesdf.unimatch.dto.AlojamientoDTO;
 import com.codesdf.unimatch.dto.AlojamientoFilterDTO;
 import com.codesdf.unimatch.dto.AlojamientoRequest;
 import com.codesdf.unimatch.service.AlojamientoService;
+import com.codesdf.unimatch.service.ArchivoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -18,6 +22,8 @@ import java.util.List;
 public class AlojamientoController {
 
     private final AlojamientoService alojamientoService;
+    private final ArchivoService archivoService;
+
 
     // GET - Obtener todos los alojamientos
     @GetMapping
@@ -132,4 +138,11 @@ public class AlojamientoController {
     public ResponseEntity<List<AlojamientoFilterDTO>> ordenarPorRecientes() {
         return ResponseEntity.ok(alojamientoService.listarRecientes());
     }
+    @PostMapping("/fotos")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<String> subirFoto(@RequestParam("file") MultipartFile file) throws IOException {
+        String filename = archivoService.guardarImagen(file);
+        return ResponseEntity.ok(filename); // ej: "f2c4b3c1-...jpg"
+    }
+
 }

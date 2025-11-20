@@ -3,6 +3,8 @@ package com.codesdf.unimatch.dto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.List;
 import java.util.Set;
 
 @Data
@@ -10,12 +12,12 @@ import java.util.Set;
 @AllArgsConstructor
 public class InteresDTO {
     private Long id;
-    private Set<String> musica;
-    private Set<String> deportes;
-    private Set<String> hobbies;
+    private List<String> musica;
+    private List<String> deportes;
+    private List<String> hobbies;
     private Boolean fiestas;
-    private String nivelLimpieza; // Alto, Medio, Bajo
-    private String personalidad;  // Introvertido, Extrovertido, etc.
-    private String horarioEstudio; // Mañana, Tarde, Noc
+    private String nivelLimpieza;
+    private String personalidad;
+    private String horarioEstudio;
 
 }

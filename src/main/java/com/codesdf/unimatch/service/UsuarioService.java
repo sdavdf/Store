@@ -1,10 +1,10 @@
 package com.codesdf.unimatch.service;
 
-import com.codesdf.unimatch.dto.UsuarioDTO;
-import com.codesdf.unimatch.dto.RegistroDTO;
-import com.codesdf.unimatch.dto.UsuarioPerfilDTO;
+import com.codesdf.unimatch.dto.*;
 import com.codesdf.unimatch.model.RolUsuario;
 import com.codesdf.unimatch.model.Usuario;
+import com.codesdf.unimatch.repository.InteresRepository;
+import com.codesdf.unimatch.repository.PreferenciaRepository;
 import com.codesdf.unimatch.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -13,10 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,7 +22,8 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
 
-    // === MÉTODOS EXISTENTES (Usando UsuarioDTO) ===
+    private final PreferenciaRepository preferenciaRepository;
+    private final InteresRepository interesRepository;
 
     @Transactional
     public Usuario registrarUsuario(RegistroDTO dto) {
@@ -47,10 +45,10 @@ public class UsuarioService {
 
 
         // Asignar rol por defecto
-        u.getRoles().add(RolUsuario.BUSCADOR);
+        //u.getRoles().add(RolUsuario.BUSCADOR);
 
         Usuario guardado = usuarioRepository.save(u);
-        System.out.println("✅ Usuario guardado - perfilCompletado: " + guardado.getPerfilCompletado());
+        System.out.println("Usuario guardado - perfilCompletado: " + guardado.getPerfilCompletado());
 
         return guardado;    }
 
@@ -133,9 +131,21 @@ public class UsuarioService {
     public Usuario asignarRol(Long usuarioId, RolUsuario rol) {
         Usuario u = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        System.out.println("🟣 [asignarRol] Usuario: " + u.getEmail());
+        System.out.println("🟣 [asignarRol] Roles antes: " + u.getRoles());
+        System.out.println("🟣 [asignarRol] Rol recibido desde frontend: " + rol);
+
+        u.getRoles().clear(); // ✔ limpia roles previos
         u.getRoles().add(rol);
-        return usuarioRepository.save(u);
+
+        Usuario guardado = usuarioRepository.save(u);
+
+        System.out.println("🟢 [asignarRol] Roles guardados en BD: " + guardado.getRoles());
+        return guardado;
     }
+
+
 
     public Usuario actualizarUsuario(Usuario usuario) {
         return usuarioRepository.save(usuario);
@@ -267,4 +277,76 @@ public class UsuarioService {
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
         return List.copyOf(usuario.getSiguiendo());
     }
+
+    public PerfilCompletoDTO obtenerMiPerfilCompleto(String emailUsuario) {
+
+        Usuario usuario = usuarioRepository.findByEmail(emailUsuario)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        // ---------- Usuario ----------
+        UsuarioPerfilDTO u = new UsuarioPerfilDTO();
+        u.setId(usuario.getId());
+        u.setNombre(usuario.getNombre());
+        u.setEmail(usuario.getEmail());
+        u.setTelefono(usuario.getTelefono());
+        u.setFotoPerfil(usuario.getFotoPerfil());
+        u.setGenero(usuario.getGenero());
+        u.setEdad(usuario.getEdad());
+        u.setCarrera(usuario.getCarrera());
+        u.setSemestre(usuario.getSemestre());
+        u.setFechaRegistro(usuario.getFechaRegistro());
+        // si tienes colecciones de seguidores/siguiendo:
+        u.setTotalSeguidores(
+                usuario.getSeguidores() != null ? usuario.getSeguidores().size() : 0
+        );
+        u.setTotalSiguiendo(
+                usuario.getSiguiendo() != null ? usuario.getSiguiendo().size() : 0
+        );
+
+        // ---------- Preferencias ----------
+        PreferenciaDTO prefDTO = null;
+        var prefOpt = preferenciaRepository.findByUsuario(usuario);
+        if (prefOpt.isPresent()) {
+            var pref = prefOpt.get();
+            prefDTO = new PreferenciaDTO();
+            prefDTO.setId(pref.getId());
+            prefDTO.setPreferenciaUbicacion(pref.getPreferenciaUbicacion());
+            prefDTO.setPresupuestoMax(pref.getPresupuestoMax());
+            prefDTO.setCompartirHabitacion(pref.getCompartirHabitacion());
+            prefDTO.setFumador(pref.getFumador());
+            prefDTO.setMascotasPermitidas(pref.getMascotasPermitidas());
+            prefDTO.setHorasDormirPreferidas(pref.getHorasDormirPreferidas());
+        }
+
+        // ---------- Intereses ----------
+        InteresDTO interesDTO = null;
+        var interesOpt = interesRepository.findByUsuario(usuario);
+
+        if (interesOpt.isPresent()) {
+            var inte = interesOpt.get();
+
+            interesDTO = new InteresDTO();
+            interesDTO.setId(inte.getId());
+
+            // 👇 aquí NO ponemos defaults, solo lo que realmente hay
+            interesDTO.setMusica(
+                    inte.getMusica() != null ? new java.util.ArrayList<>(inte.getMusica()) : null
+            );
+            interesDTO.setDeportes(
+                    inte.getDeportes() != null ? new java.util.ArrayList<>(inte.getDeportes()) : null
+            );
+            interesDTO.setHobbies(
+                    inte.getHobbies() != null ? new java.util.ArrayList<>(inte.getHobbies()) : null
+            );
+
+            interesDTO.setFiestas(inte.getFiestas());
+            interesDTO.setNivelLimpieza(inte.getNivelLimpieza());
+            interesDTO.setPersonalidad(inte.getPersonalidad());
+            interesDTO.setHorarioEstudio(inte.getHorarioEstudio());
+        }
+
+        return new PerfilCompletoDTO(u, prefDTO, interesDTO);
+    }
+
+
 }

@@ -47,13 +47,14 @@ public class AuthController {
         Usuario usuario = usuarioService.obtenerPorEmail(loginDTO.getEmail())
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        // ✅ CREAR un objeto de respuesta personalizado que incluya perfilCompletado
+        // CREAR un objeto de respuesta personalizado que incluya perfilCompletado
         Map<String, Object> usuarioResponse = new HashMap<>();
         usuarioResponse.put("id", usuario.getId());
         usuarioResponse.put("nombre", usuario.getNombre());
         usuarioResponse.put("email", usuario.getEmail());
         usuarioResponse.put("telefono", usuario.getTelefono());
-        usuarioResponse.put("perfilCompletado", usuario.getPerfilCompletado()); // ✅ AÑADIR ESTE CAMPO
+        usuarioResponse.put("perfilCompletado", usuario.getPerfilCompletado());
+        usuarioResponse.put("roles", usuario.getRoles());
 
         Map<String, Object> response = new HashMap<>();
         response.put("token", token);
@@ -66,13 +67,15 @@ public class AuthController {
     public ResponseEntity<Map<String, Object>> registro(@RequestBody RegistroDTO registroDTO) {
         Usuario u = usuarioService.registrarUsuario(registroDTO);
 
-        // ✅ Devolver también perfilCompletado en el registro
+        //  Devolver también perfilCompletado en el registro
         Map<String, Object> usuarioResponse = new HashMap<>();
         usuarioResponse.put("id", u.getId());
         usuarioResponse.put("nombre", u.getNombre());
         usuarioResponse.put("email", u.getEmail());
         usuarioResponse.put("telefono", u.getTelefono());
         usuarioResponse.put("perfilCompletado", u.getPerfilCompletado());
+        usuarioResponse.put("roles", u.getRoles());
+
 
 
         return ResponseEntity.ok(usuarioResponse);

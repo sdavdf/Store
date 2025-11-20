@@ -58,7 +58,12 @@ public class SecurityConfig {
                                 "/usuarios/{id:[0-9]+}/siguiendo",
                                 "/usuarios/{id:[0-9]+}/seguir",
                                 "/api/usuarios/buscar",
-                                "/api/usuarios/rol/**"
+                                "/api/usuarios/rol/**",
+
+                                "/fotos",
+                                "/uploads/**",
+
+                                "/mi-perfil/completo"
                         ).permitAll()
 
                         // 🔐 ENDPOINTS PRIVADOS (requieren autenticación)
@@ -76,6 +81,8 @@ public class SecurityConfig {
                                 "/api/intereses/usuario/mi-perfil/**",
 
                                 "/api/favoritos/**",
+                                "/fotos",
+                                "/api/mi-perfil/completo",
 
                                 // Alojamientos privados
                                 "/alojamientos/mis-publicaciones",
@@ -86,7 +93,8 @@ public class SecurityConfig {
                                 "/api/solicitudes/**",
 
                                 // Recomendaciones
-                                "/api/recomendaciones/**"
+                                "/api/recomendaciones/**",
+                                "/api/uploads/**"
                         ).authenticated()
 
                         // Cualquier otra solicitud requiere autenticación
